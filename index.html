@@ -306,27 +306,27 @@
 
   <script>
     const SRC = {
-      body: "./body.png?v=13",
-      body_blush: "./body_blush.png?v=13",
-      hair: "./hair.png?v=13",
-      eyebrows: "./eyebrows.png?v=13",
-      idle: "./idle.png?v=13",
-      happy: "./happy.png?v=13",
-      blush: "./blush.png?v=13",
-      eat_l: "./eat_l.png?v=13",
-      eat_r: "./eat_r.png?v=13",
-      eat_l_eyes: "./eat_l_eyes.png?v=13",
-      eat_r_eyes: "./eat_r_eyes.png?v=13",
-      eat_l_mouth: "./eat_l_mouth.png?v=13",
-      eat_r_mouth: "./eat_r_mouth.png?v=13",
-      sleep: "./sleep.png?v=13",
-      angry: "./angry.png?v=13",
-      angry_eye_l: "./angry_eye_l.png?v=13",
-      angry_eye_r: "./angry_eye_r.png?v=13",
-      angry_mouth: "./angry_mouth.png?v=13",
-      idle_eye_l: "./idle_eye_l.png?v=13",
-      idle_eye_r: "./idle_eye_r.png?v=13",
-      idle_mouth: "./idle_mouth.png?v=13"
+      body: "./body.png?v=14",
+      body_blush: "./body_blush.png?v=14",
+      hair: "./hair.png?v=14",
+      eyebrows: "./eyebrows.png?v=14",
+      idle: "./idle.png?v=14",
+      happy: "./happy.png?v=14",
+      blush: "./blush.png?v=14",
+      eat_l: "./eat_l.png?v=14",
+      eat_r: "./eat_r.png?v=14",
+      eat_l_eyes: "./eat_l_eyes.png?v=14",
+      eat_r_eyes: "./eat_r_eyes.png?v=14",
+      eat_l_mouth: "./eat_l_mouth.png?v=14",
+      eat_r_mouth: "./eat_r_mouth.png?v=14",
+      sleep: "./sleep.png?v=14",
+      angry: "./angry.png?v=14",
+      angry_eye_l: "./angry_eye_l.png?v=14",
+      angry_eye_r: "./angry_eye_r.png?v=14",
+      angry_mouth: "./angry_mouth.png?v=14",
+      idle_eye_l: "./idle_eye_l.png?v=14",
+      idle_eye_r: "./idle_eye_r.png?v=14",
+      idle_mouth: "./idle_mouth.png?v=14"
     };
 
     const imgs = {};
@@ -1427,10 +1427,6 @@
         if (Math.random() < 0.015) playStaticBurst(0.11, 0.07);
       }
 
-      if (isLateNight && lvl === 0 && leafAngryTimer <= 0) {
-        ctx.fillStyle = "rgba(30, 27, 75, 0.24)";
-        ctx.fillRect(0, 0, 512, 512);
-      }
       if (leafAngryTimer > 0 && lvl === 0) {
         ctx.fillStyle = "rgba(15, 23, 42, 0.42)";
         ctx.fillRect(0, 0, 512, 512);
