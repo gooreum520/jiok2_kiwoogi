@@ -425,7 +425,6 @@
     const toggleTune = () => document.getElementById("tune").classList.toggle("open");
 
     function ensureAudio() {
-      if (!horrorEnabled) return null;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
@@ -445,6 +444,158 @@
         }
         return audioCtx;
       } catch (_) { return null; }
+    }
+
+    // ---- 귀여운 행동 효과음 (Web Audio API 합성) ----
+    function playEatSound() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const t0 = ac.currentTime;
+      for (let i = 0; i < 6; i++) {
+        const ts = t0 + i * 0.16;
+        // 오물오물 씹는 부드러운 "냠" 소리
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "triangle";
+        const base = 360 + (i % 2) * 90 + Math.random() * 40;
+        osc.frequency.setValueAtTime(base, ts);
+        osc.frequency.exponentialRampToValueAtTime(base * 0.55, ts + 0.085);
+        g.gain.setValueAtTime(0.001, ts);
+        g.gain.linearRampToValueAtTime(0.16, ts + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, ts + 0.1);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(ts);
+        osc.stop(ts + 0.11);
+
+        // 살짝 아삭한 질감
+        const len = Math.floor(ac.sampleRate * 0.045);
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let j = 0; j < len; j++) ch[j] = (Math.random() * 2 - 1) * (1 - j / len);
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const filt = ac.createBiquadFilter();
+        filt.type = "bandpass";
+        filt.frequency.value = 1800 + Math.random() * 700;
+        filt.Q.value = 2.5;
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(0.06, ts);
+        ng.gain.exponentialRampToValueAtTime(0.001, ts + 0.045);
+        src.connect(filt);
+        filt.connect(ng);
+        ng.connect(ac.destination);
+        src.start(ts);
+      }
+    }
+
+    function playPlaySound() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const t0 = ac.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // 도 미 솔 높은도
+      notes.forEach((freq, i) => {
+        const ts = t0 + i * 0.08;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ts);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.18, ts + 0.07);
+        g.gain.setValueAtTime(0.001, ts);
+        g.gain.linearRampToValueAtTime(0.14, ts + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, ts + 0.14);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(ts);
+        osc.stop(ts + 0.15);
+      });
+    }
+
+    function playWashSound() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const t0 = ac.currentTime;
+      // 뽀글뽀글 거품 방울 8개
+      for (let i = 0; i < 8; i++) {
+        const ts = t0 + i * 0.095 + Math.random() * 0.04;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        const f0 = 320 + Math.random() * 480;
+        osc.frequency.setValueAtTime(f0, ts);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 2.2, ts + 0.075);
+        g.gain.setValueAtTime(0.001, ts);
+        g.gain.linearRampToValueAtTime(0.12, ts + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, ts + 0.085);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(ts);
+        osc.stop(ts + 0.09);
+      }
+    }
+
+    function playSleepSound() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const t0 = ac.currentTime;
+      // 부드러운 쿨~ 쿨~ 숨소리 2회
+      for (let i = 0; i < 2; i++) {
+        const ts = t0 + i * 0.9;
+        const dur = 0.68;
+        const len = Math.floor(ac.sampleRate * dur);
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let j = 0; j < len; j++) ch[j] = Math.random() * 2 - 1;
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const filt = ac.createBiquadFilter();
+        filt.type = "bandpass";
+        filt.frequency.setValueAtTime(i === 0 ? 420 : 320, ts);
+        filt.frequency.linearRampToValueAtTime(i === 0 ? 640 : 210, ts + dur);
+        filt.Q.value = 3.2;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.001, ts);
+        g.gain.linearRampToValueAtTime(0.11, ts + dur * 0.35);
+        g.gain.exponentialRampToValueAtTime(0.001, ts + dur);
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(ac.destination);
+        src.start(ts);
+      }
+    }
+
+    function playWakeSound() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const t0 = ac.currentTime;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(440, t0);
+      osc.frequency.exponentialRampToValueAtTime(880, t0 + 0.16);
+      g.gain.setValueAtTime(0.12, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.24);
+    }
+
+    function playChatPopSound() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const t0 = ac.currentTime;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(620, t0);
+      osc.frequency.exponentialRampToValueAtTime(880, t0 + 0.06);
+      g.gain.setValueAtTime(0.1, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.08);
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.09);
     }
 
     function updateDrone(lvl) {
@@ -613,6 +764,7 @@
       }
 
       const hit = KEYWORDS.find(item => item.keys.some(k => msg.includes(k)));
+      playChatPopSound();
       if (hit) say(pick(hit.reply));
       else if (stats.hunger < 25 || stats.happy < 25 || stats.clean < 25) say(pick(LINES.angry));
       else say(pick(LINES.idle));
@@ -630,8 +782,8 @@
         stats.energy = clamp(stats.energy + 4);
         neglect = clamp(neglect - 18);
         spawnParticles("crumb");
-        if (prevLvl < 2) say(pick(LINES.eat));
-        else say("…….", "silent");
+        if (prevLvl < 2) { playEatSound(); say(pick(LINES.eat)); }
+        else { playStaticBurst(0.24, 0.14); say("…….", "silent"); }
       } else if (act === "play") {
         mode = "play"; actionTimer = 2.4;
         stats.happy = clamp(stats.happy + 22);
@@ -639,21 +791,23 @@
         stats.hunger = clamp(stats.hunger - 6);
         neglect = clamp(neglect - 22);
         spawnParticles("spark");
-        if (prevLvl < 2) say(pick(LINES.play));
-        else say("…….", "silent");
+        if (prevLvl < 2) { playPlaySound(); say(pick(LINES.play)); }
+        else { playStaticBurst(0.24, 0.14); say("…….", "silent"); }
       } else if (act === "wash") {
         mode = "wash"; actionTimer = 2.4;
         stats.clean = clamp(stats.clean + 28);
         neglect = clamp(neglect - 16);
         spawnParticles("bubble");
-        if (prevLvl < 2) say(pick(LINES.wash));
-        else say("…….", "silent");
+        if (prevLvl < 2) { playWashSound(); say(pick(LINES.wash)); }
+        else { playStaticBurst(0.24, 0.14); say("…….", "silent"); }
       } else if (act === "sleep") {
         mode = mode === "sleep" ? "idle" : "sleep";
         actionTimer = mode === "sleep" ? 999 : 0;
         neglect = clamp(neglect - 10);
-        if (prevLvl < 2) say(mode === "sleep" ? pick(LINES.sleep) : pick(LINES.wake));
-        else say("…….", "silent");
+        if (prevLvl < 2) {
+          if (mode === "sleep") { playSleepSound(); say(pick(LINES.sleep)); }
+          else { playWakeSound(); say(pick(LINES.wake)); }
+        } else { playStaticBurst(0.24, 0.14); say("…….", "silent"); }
       }
       syncHUD();
     }
