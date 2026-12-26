@@ -77,36 +77,66 @@
     canvas:active { cursor: grabbing; }
     .bubble {
       position: absolute;
-      top: 12px;
+      top: 18px;
       left: 50%;
       transform: translateX(-50%);
-      width: 90%;
-      background: rgba(24, 24, 27, 0.92);
-      color: #fef3c7;
-      padding: 8px 12px;
-      border-radius: 14px;
-      font-size: 12px;
-      line-height: 1.35;
+      width: fit-content;
+      min-width: 72px;
+      max-width: 84%;
+      background: #ffffff;
+      color: #4a3f3a;
+      border: 2.5px solid #6b5b55;
+      padding: 9px 16px;
+      border-radius: 22px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.38;
       text-align: center;
+      box-shadow: 0 3px 0 rgba(107, 91, 85, 0.22);
       pointer-events: none;
       z-index: 3;
-      transition: background 0.3s, color 0.3s, letter-spacing 0.3s;
+      transition: background 0.25s, color 0.25s, border-color 0.25s, letter-spacing 0.25s;
+    }
+    .bubble::before {
+      content: "";
+      position: absolute;
+      bottom: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 11px 9px 0 9px;
+      border-style: solid;
+      border-color: #6b5b55 transparent transparent transparent;
+    }
+    .bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -7.5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8.5px 6.5px 0 6.5px;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
     }
     .bubble.silent {
-      background: rgba(8, 8, 10, 0.95);
-      color: #d4d4d8;
-      letter-spacing: 0.28em;
+      background: rgba(18, 18, 22, 0.96);
+      color: #e4e4e7;
+      border-color: #3f3f46;
+      letter-spacing: 0.16em;
       font-weight: 700;
     }
+    .bubble.silent::before { border-color: #3f3f46 transparent transparent transparent; }
+    .bubble.silent::after { border-color: rgba(18, 18, 22, 0.96) transparent transparent transparent; }
     .bubble.why {
-      background: rgba(25, 0, 0, 0.96);
+      background: rgba(35, 0, 0, 0.96);
       color: #ef4444;
       font-size: 16px;
       font-weight: 900;
       letter-spacing: 0.2em;
-      border: 1px solid rgba(239, 68, 68, 0.55);
+      border: 2.5px solid #dc2626;
       text-shadow: 2px 0 rgba(255,255,255,0.25), -2px 0 rgba(220,38,38,0.6);
     }
+    .bubble.why::before { border-color: #dc2626 transparent transparent transparent; }
+    .bubble.why::after { border-color: rgba(35, 0, 0, 0.96) transparent transparent transparent; }
 
     .hud {
       display: grid;
@@ -1040,17 +1070,14 @@
         if (now - lastEatTime < 12000) eatCombo++;
         else eatCombo = 1;
         lastEatTime = now;
-        if (eatCombo >= 5) {
+        if (eatCombo >= 5 || fullTimer > 0) {
           fullTimer = 8.0;
           eatCombo = 0;
           mode = "idle";
           actionTimer = 0;
           say("그만.", "silent");
-        } else if (fullTimer > 0) {
-          fullTimer = 8.0;
-          mode = "idle";
-          actionTimer = 0;
-          say("그만.", "silent");
+          syncHUD();
+          return;
         }
         stats.hunger = clamp(stats.hunger + 22);
         stats.energy = clamp(stats.energy + 4);
