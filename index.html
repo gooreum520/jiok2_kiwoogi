@@ -32,7 +32,7 @@
       border-radius: 28px;
       padding: 18px;
       box-shadow: 0 24px 60px rgba(0,0,0,.6);
-      transition: background 0.6s ease, border-color 0.6s ease, transform 0.05s linear;
+      transition: background 0.6s ease, border-color 0.6s ease;
     }
     body.dread-1 .shell { background: #1f1a19; border-color: #4b3a3a; }
     body.dread-2 .shell { background: #140809; border-color: #5c1919; }
@@ -88,7 +88,7 @@
       transition: background 0.3s, color 0.3s, letter-spacing 0.3s;
     }
     .bubble.silent {
-      background: rgba(8, 8, 10, 0.94);
+      background: rgba(8, 8, 10, 0.95);
       color: #d4d4d8;
       letter-spacing: 0.28em;
       font-weight: 700;
@@ -190,7 +190,6 @@
       text-align: center;
     }
 
-    /* 전체 화면 '왜?' 폭주 오버레이 */
     .why-overlay {
       position: fixed;
       inset: 0;
@@ -218,10 +217,10 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 10001;
-      background: rgba(20, 0, 0, 0.72);
+      background: rgba(20, 0, 0, 0.78);
       color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      padding: 8px 16px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      padding: 8px 18px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -234,7 +233,6 @@
       opacity: 1;
     }
 
-    /* 약한 CRT 주사선 오버레이 */
     .scanlines {
       position: fixed;
       inset: 0;
@@ -268,7 +266,7 @@
       <div class="badge" id="horror-badge">방치 0% · 안전</div>
     </div>
 
-    <div class="screen-wrap" id="screen-wrap">
+    <div class="screen-wrap">
       <div class="bubble" id="bubble">뭘 쳐다보냐? 말 걸 거면 제대로 걸어.</div>
       <canvas id="game" width="512" height="512"></canvas>
     </div>
@@ -306,11 +304,34 @@
       <label>볼 Y 오프셋 <input type="range" min="-80" max="80" value="0" oninput="cheekOffsetY=+this.value"></label>
       <label>볼 크기 <input type="range" min="10" max="45" value="18" oninput="cheekSize=+this.value"></label>
     </div>
-
-    <div class="note" id="note-text">개못생긴 캔버스 얼굴 · 방치하면 무서워짐</div>
   </div>
 
   <script>
+    const SRC = {
+      body: "./body.png",
+      idle: "./idle.png",
+      happy: "./happy.png",
+      sleep: "./sleep.png",
+      angry: "./angry.png",
+      angry_eye_l: "./angry_eye_l.png",
+      angry_eye_r: "./angry_eye_r.png",
+      angry_mouth: "./angry_mouth.png",
+      idle_eye_l: "./idle_eye_l.png",
+      idle_eye_r: "./idle_eye_r.png",
+      idle_mouth: "./idle_mouth.png"
+    };
+
+    const imgs = {};
+    const loaded = {};
+    const totalParts = Object.keys(SRC).length;
+
+    for (const [k, url] of Object.entries(SRC)) {
+      const im = new Image();
+      im.onload = () => { loaded[k] = true; };
+      im.src = url;
+      imgs[k] = im;
+    }
+
     const LINES = {
       eat: ["우걱우걱... 나쁘진 않네.", "하, 이 정도면 봐줄 만하다.", "볼 빵빵해진 거 쳐다보지 마."],
       play: ["전력으로 덤벼!", "이 정도 속도로는 어림도 없지.", "흥, 조금은 재밌네."],
@@ -348,14 +369,12 @@
     const whyEscape = document.getElementById("why-escape");
     const shell = document.getElementById("shell");
 
-    // 오프스크린 노이즈 버퍼 (가볍고 빠른 TV 지지직 노이즈)
     const noiseCanvas = document.createElement("canvas");
     noiseCanvas.width = 128;
     noiseCanvas.height = 128;
     const noiseCtx = noiseCanvas.getContext("2d");
     const noiseImg = noiseCtx.createImageData(128, 128);
 
-    // 오프스크린 RGB 분리/슬라이스 글리치 버퍼
     const charCanvas = document.createElement("canvas");
     charCanvas.width = 512;
     charCanvas.height = 512;
@@ -365,7 +384,7 @@
       const d = noiseImg.data;
       for (let i = 0; i < d.length; i += 4) {
         const v = (Math.random() * 255) | 0;
-        const redBias = Math.random() < 0.08 ? 80 : 0;
+        const redBias = Math.random() < 0.08 ? 85 : 0;
         d[i] = Math.min(255, v + redBias);
         d[i + 1] = v;
         d[i + 2] = v;
@@ -385,8 +404,8 @@
     let neglect = 0;
     let horrorEnabled = true;
     let crisisActive = false;
-    let crisisTimer = 0;
     let crisisCooldown = 0;
+    let flickerWhyTimer = 0;
 
     let audioCtx = null;
     let droneOsc = null;
@@ -397,16 +416,6 @@
     let blinkTimer = 2.5;
     let isBlinking = false;
     let particles = [];
-    let flickerWhyTimer = 0;
-    let silenceTimer = 0;
-
-    let pointerX = 256;
-    let pointerY = 256;
-    canvas.addEventListener("pointermove", (e) => {
-      const r = canvas.getBoundingClientRect();
-      pointerX = ((e.clientX - r.left) / r.width) * 512;
-      pointerY = ((e.clientY - r.top) / r.height) * 512;
-    });
 
     let cheekOffsetX = 0;
     let cheekOffsetY = 0;
@@ -415,13 +424,10 @@
     const clamp = (v) => Math.max(0, Math.min(100, v));
     const toggleTune = () => document.getElementById("tune").classList.toggle("open");
 
-    // ---- Web Audio: 저주파 드론 + 지지직 노이즈 버스트 ----
     function ensureAudio() {
       if (!horrorEnabled) return null;
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
         if (!droneOsc) {
           droneOsc = audioCtx.createOscillator();
@@ -438,26 +444,23 @@
           droneOsc.start();
         }
         return audioCtx;
-      } catch (_) {
-        return null;
-      }
+      } catch (_) { return null; }
     }
 
-    function updateDrone(horrorLevel) {
+    function updateDrone(lvl) {
       if (!droneGain || !audioCtx) return;
-      const target = (!horrorEnabled || horrorLevel === 0) ? 0
+      const target = (!horrorEnabled || lvl === 0) ? 0
         : crisisActive ? 0.14
-        : horrorLevel === 3 ? 0.09
-        : horrorLevel === 2 ? 0.05
+        : lvl === 3 ? 0.09
+        : lvl === 2 ? 0.05
         : 0.015;
       droneGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.2);
       if (droneOsc) {
-        const freq = crisisActive ? 38 + Math.random() * 14 : (horrorLevel >= 2 ? 42 : 52);
-        droneOsc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.15);
+        droneOsc.frequency.setTargetAtTime(crisisActive ? 38 + Math.random() * 14 : (lvl >= 2 ? 42 : 52), audioCtx.currentTime, 0.15);
       }
     }
 
-    function playStaticBurst(duration = 0.28, volume = 0.16) {
+    function playStaticBurst(duration = 0.26, volume = 0.16) {
       const ac = ensureAudio();
       if (!ac) return;
       try {
@@ -517,15 +520,12 @@
     function startWhyCrisis() {
       if (crisisActive || !horrorEnabled) return;
       crisisActive = true;
-      crisisTimer = 0;
       whyEscape.classList.remove("show");
       resizeWhyCanvas();
       whyOverlay.classList.add("active");
       say("왜?", "why");
       playWhySting();
-      setTimeout(() => {
-        if (crisisActive) whyEscape.classList.add("show");
-      }, 1900);
+      setTimeout(() => { if (crisisActive) whyEscape.classList.add("show"); }, 1900);
       syncHUD();
     }
 
@@ -595,7 +595,8 @@
 
       const lvl = getHorrorLevel();
       if (lvl >= 2) {
-        say(Math.random() < 0.5 ? "……." : "왜?", Math.random() < 0.5 ? "silent" : "why");
+        const isWhy = Math.random() < 0.5;
+        say(isWhy ? "왜?" : "…….", isWhy ? "why" : "silent");
         playStaticBurst(0.22, 0.14);
         syncHUD();
         return;
@@ -675,9 +676,8 @@
       }
 
       const lvl = getHorrorLevel();
-      if (lvl === 3 && crisisCooldown <= 0) {
-        startWhyCrisis();
-      } else if (lvl === 1) {
+      if (lvl === 3 && crisisCooldown <= 0) startWhyCrisis();
+      else if (lvl === 1) {
         if (mode === "idle") mode = "angry";
         say(pick(LINES.silent), "silent");
       } else if (lvl === 2) {
@@ -705,7 +705,7 @@
       }
       const n = Math.round(neglect);
       document.getElementById("v-neglect").textContent = n;
-      document.getElementById("b-" + kNeglect()).style.width = n + "%";
+      document.getElementById("b-neglect").style.width = n + "%";
 
       const lvl = getHorrorLevel();
       document.body.classList.remove("dread-1", "dread-2", "dread-3");
@@ -729,225 +729,142 @@
         badge.textContent = `방치 ${n}% · 안전`;
         title.textContent = "지옥이 키우기";
       }
-
       document.getElementById("state-label").textContent =
         lvl >= 2 ? "상태: ……." : ("상태: " + mode.toUpperCase());
       updateDrone(lvl);
     }
-    function kNeglect() { return "neglect"; }
 
-    // 못생긴 캔버스 캐릭터 그리기 — 방치 레벨에 따라 이목구비가 완전히 분리·탈구됨!
-    function drawUglyCharacter(c, faceKey, lvl, t, detachFactor) {
+    // 분리된 실제 캐릭터 파츠를 각자 회전·이동·왜곡해서 그리기!
+    function drawPartAtPivot(c, img, px, py, ox, oy, rot, sx, sy) {
+      if (!img) return;
       c.save();
-
-      // 각 파츠별 분리 오프셋 계산
-      const det = detachFactor; // 0(정상) ~ 1(완전 분리)
-      const wobble = (spd, amp, ph) => det * (Math.sin(t * spd + ph) * amp + (Math.random() - 0.5) * amp * 0.45);
-
-      const headX = wobble(5.2, 22, 0.3);
-      const headY = wobble(4.1, 18, 1.1);
-      const headRot = det * Math.sin(t * 2.7) * 0.14;
-
-      const bodyX = wobble(3.8, 14, 2.0);
-      const bodyY = wobble(4.5, 16, 0.7);
-
-      const lEyeX = -det * (28 + Math.sin(t * 7.1) * 18) + (det > 0 ? (Math.random() - 0.5) * 10 * det : 0);
-      const lEyeY = -det * (22 + Math.cos(t * 6.3) * 26) + (det > 0 ? (Math.random() - 0.5) * 10 * det : 0);
-      const lEyeRot = -det * (0.45 + Math.sin(t * 4.2) * 0.25);
-
-      const rEyeX = det * (32 + Math.cos(t * 8.4) * 20) + (det > 0 ? (Math.random() - 0.5) * 10 * det : 0);
-      const rEyeY = det * (26 + Math.sin(t * 5.9) * 24) + (det > 0 ? (Math.random() - 0.5) * 10 * det : 0);
-      const rEyeRot = det * (0.55 + Math.cos(t * 5.1) * 0.3);
-      const rEyeScale = 1 + det * (0.5 + Math.sin(t * 9) * 0.2);
-
-      const mouthX = wobble(6.7, 26, 2.7);
-      const mouthY = det * (46 + Math.abs(Math.sin(t * 5.3)) * 28);
-      const mouthRot = det * Math.sin(t * 3.9) * 0.38;
-
-      const strokeCol = lvl >= 2 ? "#09090b" : "#3f3f46";
-      const hairCol = lvl >= 2 ? "#6b6648" : (lvl === 1 ? "#d6ca78" : "#fef08a");
-      const skinCol = lvl >= 2 ? "#a8a29e" : (lvl === 1 ? "#e5e5e5" : "#f5f5f4");
-      const leafCol = lvl >= 2 ? "#14532d" : "#4ade80";
-
-      // 몸통
-      c.save();
-      c.translate(bodyX, bodyY);
-      c.fillStyle = skinCol;
-      c.strokeStyle = strokeCol;
-      c.lineWidth = 6;
-      c.beginPath();
-      c.ellipse(256, 372, 72, 78, 0, 0, Math.PI * 2);
-      c.fill();
-      c.stroke();
-
-      // 나뭇잎 팬티
-      c.fillStyle = leafCol;
-      c.beginPath();
-      c.ellipse(256, 404, 30, 16, -0.25, 0, Math.PI * 2);
-      c.fill();
-      c.stroke();
-      c.restore();
-
-      // 머리(삐뚤빼뚤 노란 머리)
-      c.save();
-      c.translate(256 + headX, 225 + headY);
-      c.rotate(headRot);
-      c.fillStyle = hairCol;
-      c.strokeStyle = strokeCol;
-      c.lineWidth = 6;
-      c.beginPath();
-      c.ellipse(0, 0, 132, 104, 0.08, 0, Math.PI * 2);
-      c.fill();
-      c.stroke();
-      c.restore();
-
-      // 동공 시선 추적
-      const dx = Math.max(-7, Math.min(7, (pointerX - 256) / 30));
-      const dy = Math.max(-5, Math.min(5, (pointerY - 232) / 30));
-
-      // 왼쪽 눈 (분리 가능)
-      c.save();
-      c.translate(208 + lEyeX, 228 + lEyeY);
-      c.rotate(lEyeRot);
-      c.strokeStyle = "#09090b";
-      c.lineWidth = 5;
-      if (faceKey === "sleep" && lvl === 0) {
-        c.beginPath();
-        c.moveTo(-23, 4); c.lineTo(27, 14);
-        c.stroke();
-      } else {
-        c.fillStyle = lvl >= 2 ? "#0a0a0a" : "#ffffff";
-        c.beginPath();
-        c.ellipse(0, 0, 26 + det * 10, 15 + det * 14, -0.15, 0, Math.PI * 2);
-        c.fill();
-        c.stroke();
-
-        // 눈동자
-        c.fillStyle = lvl >= 2 ? "#ff1f1f" : (faceKey === "angry" ? "#dc2626" : "#e11d48");
-        c.beginPath();
-        c.arc(6 + dx * (lvl >= 1 ? 1.1 : 0.4), 1 + dy * (lvl >= 1 ? 1.1 : 0.4), lvl >= 2 ? 3.5 : 7, 0, Math.PI * 2);
-        c.fill();
-
-        // 2단계 이상: 세로로 번지는 검은 자국
-        if (det > 0.3) {
-          c.fillStyle = "rgba(0,0,0,0.8)";
-          c.fillRect(-3, 8, 6, 48 * det);
-          c.fillRect(10, 10, 3, 28 * det);
-        }
-      }
-      c.restore();
-
-      // 오른쪽 눈 (분리 가능 + 크기 비대칭)
-      c.save();
-      c.translate(306 + rEyeX, 236 + rEyeY);
-      c.rotate(rEyeRot);
-      c.scale(rEyeScale, rEyeScale);
-      c.strokeStyle = "#09090b";
-      c.lineWidth = 5;
-      if (faceKey === "sleep" && lvl === 0) {
-        c.beginPath();
-        c.moveTo(-32, 2); c.lineTo(22, -12);
-        c.stroke();
-      } else {
-        c.fillStyle = lvl >= 2 ? "#0a0a0a" : "#ffffff";
-        c.beginPath();
-        c.ellipse(0, 0, 18 + det * 6, 25 + det * 8, 0.2, 0, Math.PI * 2);
-        c.fill();
-        c.stroke();
-
-        c.fillStyle = lvl >= 2 ? "#ff1f1f" : (faceKey === "angry" ? "#dc2626" : "#e11d48");
-        c.beginPath();
-        c.arc(-7 + dx * (lvl >= 1 ? 1.1 : 0.4), 4 + dy * (lvl >= 1 ? 1.1 : 0.4), lvl >= 2 ? 3 : 6, 0, Math.PI * 2);
-        c.fill();
-
-        if (det > 0.3) {
-          c.fillStyle = "rgba(185,28,28,0.85)";
-          c.fillRect(-2, 16, 4, 52 * det);
-        }
-      }
-      c.restore();
-
-      // 입 (분리 가능 + 기괴하게 벌어짐)
-      c.save();
-      c.translate(256 + mouthX, 286 + mouthY);
-      c.rotate(mouthRot);
-      c.strokeStyle = "#09090b";
-      c.lineWidth = lvl >= 2 ? 7 : 5;
-      if (det > 0.25) {
-        // 벌어진 검은 구멍 입
-        c.fillStyle = "#050505";
-        c.beginPath();
-        c.ellipse(0, 0, 28 + det * 26, 12 + det * 38, 0.08, 0, Math.PI * 2);
-        c.fill();
-        c.strokeStyle = "#dc2626";
-        c.lineWidth = 3;
-        c.stroke();
-        // 어긋난 이빨
-        c.fillStyle = "#e5e5e5";
-        for (let i = -3; i <= 3; i++) {
-          c.fillRect(i * 11 - 3, -10 - det * 14, 5, 9 + (i % 2) * 5);
-        }
-      } else {
-        c.beginPath();
-        if (faceKey === "happy") {
-          c.arc(0, -10, 26, 0.15, Math.PI - 0.15);
-        } else if (faceKey === "angry" || lvl === 1) {
-          c.moveTo(-34, 8); c.lineTo(-10, -10); c.lineTo(12, 10); c.lineTo(38, -8);
-        } else {
-          c.moveTo(-30, 0); c.quadraticCurveTo(2, -18, 34, 6);
-        }
-        c.stroke();
-      }
-      c.restore();
-
-      // 찢어진 이목구비 잔상(2단계 이상)
-      if (det > 0.35 && Math.random() < 0.65) {
-        c.strokeStyle = "rgba(239, 68, 68, 0.7)";
-        c.lineWidth = 2;
-        c.beginPath();
-        c.moveTo(208, 228); c.lineTo(208 + lEyeX, 228 + lEyeY);
-        c.moveTo(306, 236); c.lineTo(306 + rEyeX, 236 + rEyeY);
-        c.moveTo(256, 286); c.lineTo(256 + mouthX, 286 + mouthY);
-        c.stroke();
-      }
-
+      c.translate(px + ox, py + oy);
+      c.rotate(rot);
+      c.scale(sx, sy);
+      c.translate(-px, -py);
+      c.drawImage(img, 0, 0, 512, 512);
       c.restore();
     }
 
-    // 전체 화면 '왜? 왜? 왜?' 폭주 렌더링
+    function drawRebornCharacter(c, faceKey, lvl, t, detachFactor) {
+      const det = detachFactor;
+
+      // 1단계 이상부터 색감이 점점 바래고 어두워짐 (귀여운 그림체의 불쾌한 골짜기)
+      c.save();
+      if (lvl === 1) c.filter = "saturate(0.45) brightness(0.84) contrast(1.08)";
+      else if (lvl === 2) c.filter = "saturate(0.28) brightness(0.72) contrast(1.32)";
+      else if (lvl >= 3) c.filter = "saturate(0.2) brightness(0.62) contrast(1.55)";
+
+      const bx = det * ((Math.random() - 0.5) * 14 + Math.sin(t * 4.5) * 10);
+      const by = det * ((Math.random() - 0.5) * 12 + Math.cos(t * 3.8) * 8);
+      if (loaded.body) c.drawImage(imgs.body, bx, by, 512, 512);
+      c.restore();
+
+      // 2단계 이상: 진짜 언니가 그린 눈·입이 뜯겨 나가 분리!
+      if (det > 0.08 && loaded.angry_eye_l && loaded.angry_eye_r && loaded.angry_mouth) {
+        const useIdleEyes = det < 0.45 && Math.sin(t * 2.1) > 0.3;
+        const eyeL = useIdleEyes && loaded.idle_eye_l ? imgs.idle_eye_l : imgs.angry_eye_l;
+        const eyeR = useIdleEyes && loaded.idle_eye_r ? imgs.idle_eye_r : imgs.angry_eye_r;
+        const mouth = loaded.angry_mouth;
+
+        const lx = -det * (32 + Math.sin(t * 7.2) * 20) + (Math.random() - 0.5) * 12 * det;
+        const ly = -det * (22 + Math.cos(t * 6.4) * 24) + (Math.random() - 0.5) * 12 * det;
+        const lRot = -det * (0.38 + Math.sin(t * 4.3) * 0.25);
+
+        const rx = det * (36 + Math.cos(t * 8.1) * 22) + (Math.random() - 0.5) * 12 * det;
+        const ry = det * (24 + Math.sin(t * 5.7) * 28) + (Math.random() - 0.5) * 12 * det;
+        const rRot = det * (0.48 + Math.cos(t * 5.2) * 0.32);
+        const rScale = 1 + det * (0.42 + Math.sin(t * 8.5) * 0.16);
+
+        const mx = Math.sin(t * 6.8) * 24 * det;
+        const my = det * (42 + Math.abs(Math.sin(t * 5.1)) * 22);
+        const mRot = det * Math.sin(t * 3.7) * 0.35;
+
+        // 눈밑 검은·붉은 흘러내림(2단계 이상)
+        if (det > 0.35) {
+          c.save();
+          c.fillStyle = "rgba(8, 0, 0, 0.72)";
+          c.fillRect(172 + lx, 305 + ly, 6, 46 * det);
+          c.fillRect(334 + rx, 305 + ry, 6, 52 * det);
+          c.fillStyle = "rgba(185, 28, 28, 0.78)";
+          c.fillRect(184 + lx, 310 + ly, 4, 34 * det);
+          c.fillRect(322 + rx, 310 + ry, 4, 42 * det);
+          c.restore();
+        }
+
+        // 분리된 붉은 잔상 연결선
+        if (det > 0.3 && Math.random() < 0.7) {
+          c.save();
+          c.strokeStyle = "rgba(220, 38, 38, 0.65)";
+          c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(177, 282); c.lineTo(177 + lx, 282 + ly);
+          c.moveTo(334, 282); c.lineTo(334 + rx, 282 + ry);
+          c.moveTo(256, 365); c.lineTo(256 + mx, 365 + my);
+          c.stroke();
+          c.restore();
+        }
+
+        drawPartAtPivot(c, eyeL, 177, 282, lx, ly, lRot, 1 + det * 0.25, 1 + det * 0.18);
+        drawPartAtPivot(c, eyeR, 334, 282, rx, ry, rRot, rScale, rScale);
+
+        // 입: 원본 작은 입이 아래로 떨어지면서 검은 구멍이 벌어지는 느낌
+        drawPartAtPivot(c, mouth, 256, 365, mx, my, mRot, 1 + det * 1.4, 1 + det * 1.4);
+        if (det > 0.45) {
+          c.save();
+          c.translate(256 + mx, 366 + my);
+          c.rotate(mRot);
+          c.fillStyle = "rgba(8, 0, 2, 0.92)";
+          c.beginPath();
+          c.ellipse(0, 0, 18 + det * 18, 8 + det * 26, 0, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = "rgba(220, 38, 38, 0.85)";
+          c.lineWidth = 2.5;
+          c.stroke();
+          c.restore();
+        }
+      } else {
+        // 평소 / 1단계: 원본 표정 그대로
+        if (loaded[faceKey]) {
+          c.save();
+          if (lvl === 1) c.filter = "brightness(0.86) contrast(1.25)";
+          c.drawImage(imgs[faceKey], 0, 0, 512, 512);
+          c.restore();
+        }
+      }
+    }
+
     function renderWhyCrisis(now) {
       const w = whyCanvas.width;
       const h = whyCanvas.height;
       const t = now / 1000;
 
-      // 검은 배경 + 가끔 핏빛/흰 플래시
-      const flash = Math.random() < 0.08;
+      const flash = Math.random() < 0.09;
       whyCtx.fillStyle = flash ? (Math.random() < 0.5 ? "#350000" : "#18181b") : "#020203";
       whyCtx.fillRect(0, 0, w, h);
 
-      // 노이즈 풀스크린
-      updateNoise(Math.random() < 0.3 ? 110 : 65);
+      updateNoise(Math.random() < 0.3 ? 115 : 70);
       whyCtx.save();
       whyCtx.globalAlpha = 0.28 + Math.random() * 0.22;
       whyCtx.imageSmoothingEnabled = false;
       whyCtx.drawImage(noiseCanvas, 0, 0, w, h);
       whyCtx.restore();
 
-      // 거대하게 찢어지고 분리된 못생긴 얼굴이 배경 중앙에서 뚫고 나옴
-      const scale = Math.min(w, h) / 420 * (1.28 + Math.sin(t * 11) * 0.12);
+      // 거대하게 찢어진 언니 그림체 지옥이 얼굴이 중앙에서 들이닥침
+      const scale = Math.min(w, h) / 400 * (1.28 + Math.sin(t * 11) * 0.14);
       charCtx.clearRect(0, 0, 512, 512);
-      drawUglyCharacter(charCtx, "angry", 3, t * 2.2, 1.0);
+      drawRebornCharacter(charCtx, "angry", 3, t * 2.1, 1.0);
 
       whyCtx.save();
-      whyCtx.translate(w / 2 + (Math.random() - 0.5) * 32, h / 2 + (Math.random() - 0.5) * 32);
+      whyCtx.translate(w / 2 + (Math.random() - 0.5) * 34, h / 2 + (Math.random() - 0.5) * 34);
       whyCtx.scale(scale, scale);
       whyCtx.translate(-256, -256);
-      whyCtx.globalAlpha = 0.85;
+      whyCtx.globalAlpha = 0.88;
       whyCtx.drawImage(charCanvas, 0, 0);
       whyCtx.restore();
 
-      // 화면 가득하게 '왜?' 폭주!!
-      const count = Math.min(110, Math.floor((w * h) / 5200));
+      // 화면 가득하게 '왜?' 폭주
+      const count = Math.min(115, Math.floor((w * h) / 5000));
       whyCtx.textAlign = "center";
       whyCtx.textBaseline = "middle";
       for (let i = 0; i < count; i++) {
@@ -967,7 +884,6 @@
         whyCtx.restore();
       }
 
-      // 중앙 거대 "왜?" 강타
       if (Math.random() < 0.45) {
         whyCtx.save();
         whyCtx.font = `900 ${Math.min(w, h) * 0.24}px system-ui, sans-serif`;
@@ -976,7 +892,6 @@
         whyCtx.restore();
       }
 
-      // 가로 슬라이스 찢어짐
       const slices = 5 + ((Math.random() * 6) | 0);
       for (let i = 0; i < slices; i++) {
         const sy = Math.random() * h;
@@ -995,9 +910,7 @@
       if (crisisCooldown > 0) crisisCooldown -= dt;
       if (flickerWhyTimer > 0) {
         flickerWhyTimer -= dt;
-        if (flickerWhyTimer <= 0 && getHorrorLevel() === 2) {
-          say("…….", "silent");
-        }
+        if (flickerWhyTimer <= 0 && getHorrorLevel() === 2) say("…….", "silent");
       }
 
       if (actionTimer > 0 && mode !== "sleep") {
@@ -1006,8 +919,6 @@
       }
 
       const lvl = getHorrorLevel();
-
-      // 1단계 이상부터 눈 안 깜빡이고 뚫어지게 응시
       if (lvl === 0) {
         blinkTimer -= dt;
         if (blinkTimer <= 0) {
@@ -1018,22 +929,18 @@
         isBlinking = false;
       }
 
-      // 전체 화면 위기 연출
       if (crisisActive) {
-        crisisTimer += dt;
         renderWhyCrisis(now);
         requestAnimationFrame(loop);
         return;
       }
 
-      // 쉘 자체도 살짝 흔들림(2단계 이상)
       if (lvl >= 2 && Math.random() < 0.35) {
         shell.style.transform = `translate(${((Math.random()-0.5)*8).toFixed(1)}px, ${((Math.random()-0.5)*8).toFixed(1)}px)`;
       } else {
         shell.style.transform = "";
       }
 
-      // 캔버스 배경
       ctx.clearRect(0, 0, 512, 512);
       ctx.fillStyle = mode === "sleep" && lvl === 0
         ? "#1e1b4b"
@@ -1042,10 +949,10 @@
         : "#fffbeb";
       ctx.fillRect(0, 0, 512, 512);
 
-      // 움직임 계산
       let bobY = lvl >= 1 ? 0 : Math.sin(t * 2.4) * 5;
       let scaleX = 1, scaleY = 1;
       let chewPhase = 0;
+      let tilt = 0;
 
       if (mode === "play" && lvl === 0) bobY = -Math.abs(Math.sin(t * 9)) * 28;
       else if (mode === "wash" && lvl === 0) {
@@ -1054,9 +961,10 @@
       } else if (mode === "eat" && lvl === 0) {
         chewPhase = Math.sin(t * 13);
         scaleY = 1 + chewPhase * 0.03;
+        tilt = chewPhase * 0.038;
       }
 
-      const detachFactor = lvl >= 2 ? Math.min(1, (neglect - 60) / 35) : (lvl === 1 ? 0.04 : 0);
+      const detachFactor = lvl >= 2 ? Math.min(1, (neglect - 60) / 35) : 0;
       const shakeX = lvl >= 2 ? (Math.random() - 0.5) * 18 : (lvl === 1 ? (Math.random() - 0.5) * 2.5 : 0);
       const shakeY = lvl >= 2 ? (Math.random() - 0.5) * 18 : (lvl === 1 ? (Math.random() - 0.5) * 2.5 : 0);
 
@@ -1066,34 +974,34 @@
       else if (mode === "eat" || mode === "play") faceKey = "happy";
       else if (isBlinking) faceKey = "sleep";
 
-      // 오프스크린에 캐릭터 렌더
       charCtx.clearRect(0, 0, 512, 512);
       charCtx.save();
-      charCtx.translate(256 + shakeX, 256 + bobY + shakeY);
+      charCtx.translate(256 + shakeX, 360 + bobY + shakeY);
+      charCtx.rotate(tilt);
       charCtx.scale(scaleX, scaleY);
-      charCtx.translate(-256, -256);
-      drawUglyCharacter(charCtx, faceKey, lvl, t, detachFactor);
+      charCtx.translate(-256, -360);
 
-      // 밥 먹기 볼 오물오물 (못생긴 얼굴 좌표 기준)
-      if (mode === "eat" && lvl === 0) {
-        const leftPuff = chewPhase > 0 ? 1 + chewPhase * 0.38 : 0.72;
-        const rightPuff = chewPhase < 0 ? 1 + (-chewPhase) * 0.38 : 0.72;
-        charCtx.fillStyle = "rgba(251, 182, 206, 0.85)";
+      // 볼 오물오물 (몸통 위, 눈 아래 y=353)
+      if (mode === "eat" && lvl === 0 && loaded.body) {
+        charCtx.drawImage(imgs.body, 0, 0, 512, 512);
+        const leftPuff = chewPhase > 0 ? 1 + chewPhase * 0.35 : 0.75;
+        const rightPuff = chewPhase < 0 ? 1 + (-chewPhase) * 0.35 : 0.75;
+        charCtx.fillStyle = "rgba(251, 182, 206, 0.8)";
         charCtx.beginPath();
-        charCtx.ellipse(196 + cheekOffsetX, 266 + cheekOffsetY, cheekSize * leftPuff, cheekSize * 0.65 * leftPuff, 0, 0, Math.PI * 2);
+        charCtx.ellipse(180 + cheekOffsetX, 353 + cheekOffsetY, cheekSize * leftPuff, cheekSize * 0.56 * leftPuff, 0, 0, Math.PI * 2);
         charCtx.fill();
         charCtx.beginPath();
-        charCtx.ellipse(316 - cheekOffsetX, 266 + cheekOffsetY, cheekSize * rightPuff, cheekSize * 0.65 * rightPuff, 0, 0, Math.PI * 2);
+        charCtx.ellipse(332 - cheekOffsetX, 353 + cheekOffsetY, cheekSize * rightPuff, cheekSize * 0.56 * rightPuff, 0, 0, Math.PI * 2);
         charCtx.fill();
+        if (loaded[faceKey]) charCtx.drawImage(imgs[faceKey], 0, 0, 512, 512);
+      } else {
+        drawRebornCharacter(charCtx, faceKey, lvl, t, detachFactor);
       }
       charCtx.restore();
 
-      // 메인 캔버스에 합성
       ctx.drawImage(charCanvas, 0, 0);
 
-      // 2단계 이상: 배경에 '왜?' 텍스트 은근히 번쩍임 + 가로 슬라이스 글리치 + 정적 노이즈
       if (lvl === 2) {
-        // 슬라이스 찢어짐
         const sliceCount = 3 + ((Math.random() * 5) | 0);
         for (let i = 0; i < sliceCount; i++) {
           const sy = Math.random() * 512;
@@ -1101,16 +1009,12 @@
           const sx = (Math.random() - 0.5) * 44;
           ctx.drawImage(charCanvas, 0, sy, 512, sh, sx, sy, 512, sh);
         }
-
-        // 붉은 잔상 겹침
         if (Math.random() < 0.55) {
           ctx.save();
           ctx.globalAlpha = 0.25;
           ctx.drawImage(charCanvas, (Math.random() - 0.5) * 24, (Math.random() - 0.5) * 14);
           ctx.restore();
         }
-
-        // '왜?' 잔상 텍스트
         ctx.save();
         ctx.textAlign = "center";
         for (let i = 0; i < 6; i++) {
@@ -1121,20 +1025,15 @@
           }
         }
         ctx.restore();
-
-        // TV 정적 노이즈
         updateNoise(95);
         ctx.save();
         ctx.globalAlpha = 0.22 + Math.random() * 0.14;
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(noiseCanvas, 0, 0, 512, 512);
         ctx.restore();
-
-        // 가끔 짧은 지지직 소리
         if (Math.random() < 0.015) playStaticBurst(0.11, 0.07);
       }
 
-      // 1단계: 약한 노이즈와 비네트 + 가끔 수평 깜빡임
       if (lvl === 1) {
         if (Math.random() < 0.08) {
           const sy = Math.random() * 512;
@@ -1147,7 +1046,6 @@
         ctx.restore();
       }
 
-      // 어두운 붉은 비네트
       if (lvl >= 1) {
         const grad = ctx.createRadialGradient(256, 256, 95, 256, 256, 275);
         grad.addColorStop(0, "rgba(0,0,0,0)");
@@ -1156,14 +1054,12 @@
         ctx.fillRect(0, 0, 512, 512);
       }
 
-      // 수면 Zzz
       if (mode === "sleep" && lvl === 0) {
         ctx.fillStyle = "#e0e7ff";
         ctx.font = "bold 28px sans-serif";
         ctx.fillText("Zzz", 355, 150 + Math.sin(t * 3) * 10);
       }
 
-      // 파티클
       particles = particles.filter(p => p.life > 0);
       for (const p of particles) {
         p.x += p.vx * dt;
