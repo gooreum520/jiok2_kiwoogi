@@ -308,6 +308,7 @@
     const SRC = {
       body: "./body.png?v=14",
       body_blush: "./body_blush.png?v=14",
+      full: "./full.png?v=20",
       hair: "./hair.png?v=14",
       eyebrows: "./eyebrows.png?v=14",
       idle: "./idle.png?v=14",
@@ -1042,7 +1043,14 @@
         if (eatCombo >= 5) {
           fullTimer = 8.0;
           eatCombo = 0;
-          say("야… 터지겠어!");
+          mode = "idle";
+          actionTimer = 0;
+          say("그만.", "silent");
+        } else if (fullTimer > 0) {
+          fullTimer = 8.0;
+          mode = "idle";
+          actionTimer = 0;
+          say("그만.", "silent");
         }
         stats.hunger = clamp(stats.hunger + 22);
         stats.energy = clamp(stats.energy + 4);
@@ -1420,10 +1428,6 @@
         scaleX = 1.07 - bp * 0.12;
         scaleY = 0.93 + bp * 0.12;
       }
-      if (fullTimer > 0 && lvl === 0) {
-        scaleX *= 1.15;
-        scaleY *= 0.94;
-      }
       else if (mode === "wash" && lvl === 0) {
         scaleX = 1 + Math.sin(t * 14) * 0.04;
         scaleY = 1 - Math.sin(t * 14) * 0.04;
@@ -1455,7 +1459,7 @@
       charCtx.translate(-256, -320);
 
       // 밥 먹기: 볼따구 표시 없이 좌우 눈밑 올라감(eat_l_eyes / eat_r_eyes) + 입 파츠만 분리해서 오물오물!
-      if (mode === "eat" && lvl === 0 && loaded.body) {
+      if (mode === "eat" && lvl === 0 && loaded.body && fullTimer <= 0) {
         charCtx.drawImage(imgs.body, 0, 0, 512, 512);
         const side = chewPhase > 0 ? "l" : "r";
         const eyesKey = `eat_${side}_eyes`;
@@ -1476,6 +1480,8 @@
         }
         if (loaded.eyebrows) charCtx.drawImage(imgs.eyebrows, 0, 0, 512, 512);
         if (loaded.hair) charCtx.drawImage(imgs.hair, 0, 0, 512, 512);
+      } else if (fullTimer > 0 && lvl === 0 && loaded.full) {
+        charCtx.drawImage(imgs.full, 0, 0, 512, 512);
       } else {
         drawRebornCharacter(charCtx, faceKey, lvl, t, detachFactor);
       }
