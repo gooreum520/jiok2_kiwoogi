@@ -749,16 +749,10 @@
     function drawRebornCharacter(c, faceKey, lvl, t, detachFactor) {
       const det = detachFactor;
 
-      // 1단계 이상부터 색감이 점점 바래고 어두워짐 (귀여운 그림체의 불쾌한 골짜기)
-      c.save();
-      if (lvl === 1) c.filter = "saturate(0.45) brightness(0.84) contrast(1.08)";
-      else if (lvl === 2) c.filter = "saturate(0.28) brightness(0.72) contrast(1.32)";
-      else if (lvl >= 3) c.filter = "saturate(0.2) brightness(0.62) contrast(1.55)";
-
+      // iOS Safari 호환: c.filter 없이 원본 파츠를 안정적으로 그림
       const bx = det * ((Math.random() - 0.5) * 14 + Math.sin(t * 4.5) * 10);
       const by = det * ((Math.random() - 0.5) * 12 + Math.cos(t * 3.8) * 8);
       if (loaded.body) c.drawImage(imgs.body, bx, by, 512, 512);
-      c.restore();
 
       // 2단계 이상: 진짜 언니가 그린 눈·입이 뜯겨 나가 분리!
       if (det > 0.08 && loaded.angry_eye_l && loaded.angry_eye_r && loaded.angry_mouth) {
@@ -767,36 +761,36 @@
         const eyeR = useIdleEyes && loaded.idle_eye_r ? imgs.idle_eye_r : imgs.angry_eye_r;
         const mouth = loaded.angry_mouth;
 
-        const lx = -det * (32 + Math.sin(t * 7.2) * 20) + (Math.random() - 0.5) * 12 * det;
-        const ly = -det * (22 + Math.cos(t * 6.4) * 24) + (Math.random() - 0.5) * 12 * det;
+        const lx = -det * (36 + Math.sin(t * 7.2) * 24) + (Math.random() - 0.5) * 10 * det;
+        const ly = -det * (28 + Math.cos(t * 6.4) * 26) + (Math.random() - 0.5) * 10 * det;
         const lRot = -det * (0.38 + Math.sin(t * 4.3) * 0.25);
 
-        const rx = det * (36 + Math.cos(t * 8.1) * 22) + (Math.random() - 0.5) * 12 * det;
-        const ry = det * (24 + Math.sin(t * 5.7) * 28) + (Math.random() - 0.5) * 12 * det;
+        const rx = det * (40 + Math.cos(t * 8.1) * 26) + (Math.random() - 0.5) * 10 * det;
+        const ry = det * (28 + Math.sin(t * 5.7) * 30) + (Math.random() - 0.5) * 10 * det;
         const rRot = det * (0.48 + Math.cos(t * 5.2) * 0.32);
         const rScale = 1 + det * (0.42 + Math.sin(t * 8.5) * 0.16);
 
-        const mx = Math.sin(t * 6.8) * 24 * det;
-        const my = det * (42 + Math.abs(Math.sin(t * 5.1)) * 22);
+        const mx = Math.sin(t * 6.8) * 26 * det;
+        const my = det * (46 + Math.abs(Math.sin(t * 5.1)) * 24);
         const mRot = det * Math.sin(t * 3.7) * 0.35;
 
         // 눈밑 검은·붉은 흘러내림(2단계 이상)
-        if (det > 0.35) {
+        if (det > 0.3) {
           c.save();
-          c.fillStyle = "rgba(8, 0, 0, 0.72)";
-          c.fillRect(172 + lx, 305 + ly, 6, 46 * det);
-          c.fillRect(334 + rx, 305 + ry, 6, 52 * det);
-          c.fillStyle = "rgba(185, 28, 28, 0.78)";
-          c.fillRect(184 + lx, 310 + ly, 4, 34 * det);
-          c.fillRect(322 + rx, 310 + ry, 4, 42 * det);
+          c.fillStyle = "rgba(8, 0, 0, 0.78)";
+          c.fillRect(172 + lx, 305 + ly, 6, 48 * det);
+          c.fillRect(334 + rx, 305 + ry, 6, 54 * det);
+          c.fillStyle = "rgba(185, 28, 28, 0.85)";
+          c.fillRect(184 + lx, 310 + ly, 4, 36 * det);
+          c.fillRect(322 + rx, 310 + ry, 4, 44 * det);
           c.restore();
         }
 
         // 분리된 붉은 잔상 연결선
-        if (det > 0.3 && Math.random() < 0.7) {
+        if (det > 0.25 && Math.random() < 0.75) {
           c.save();
-          c.strokeStyle = "rgba(220, 38, 38, 0.65)";
-          c.lineWidth = 2;
+          c.strokeStyle = "rgba(220, 38, 38, 0.72)";
+          c.lineWidth = 2.5;
           c.beginPath();
           c.moveTo(177, 282); c.lineTo(177 + lx, 282 + ly);
           c.moveTo(334, 282); c.lineTo(334 + rx, 282 + ry);
@@ -808,28 +802,23 @@
         drawPartAtPivot(c, eyeL, 177, 282, lx, ly, lRot, 1 + det * 0.25, 1 + det * 0.18);
         drawPartAtPivot(c, eyeR, 334, 282, rx, ry, rRot, rScale, rScale);
 
-        // 입: 원본 작은 입이 아래로 떨어지면서 검은 구멍이 벌어지는 느낌
         drawPartAtPivot(c, mouth, 256, 365, mx, my, mRot, 1 + det * 1.4, 1 + det * 1.4);
-        if (det > 0.45) {
+        if (det > 0.4) {
           c.save();
           c.translate(256 + mx, 366 + my);
           c.rotate(mRot);
-          c.fillStyle = "rgba(8, 0, 2, 0.92)";
+          c.fillStyle = "rgba(8, 0, 2, 0.94)";
           c.beginPath();
           c.ellipse(0, 0, 18 + det * 18, 8 + det * 26, 0, 0, Math.PI * 2);
           c.fill();
-          c.strokeStyle = "rgba(220, 38, 38, 0.85)";
+          c.strokeStyle = "rgba(220, 38, 38, 0.9)";
           c.lineWidth = 2.5;
           c.stroke();
           c.restore();
         }
       } else {
-        // 평소 / 1단계: 원본 표정 그대로
         if (loaded[faceKey]) {
-          c.save();
-          if (lvl === 1) c.filter = "brightness(0.86) contrast(1.25)";
           c.drawImage(imgs[faceKey], 0, 0, 512, 512);
-          c.restore();
         }
       }
     }
@@ -850,8 +839,7 @@
       whyCtx.drawImage(noiseCanvas, 0, 0, w, h);
       whyCtx.restore();
 
-      // 거대하게 찢어진 언니 그림체 지옥이 얼굴이 중앙에서 들이닥침
-      const scale = Math.min(w, h) / 400 * (1.28 + Math.sin(t * 11) * 0.14);
+      const scale = Math.min(w, h) / 460 * (0.92 + Math.sin(t * 11) * 0.1);
       charCtx.clearRect(0, 0, 512, 512);
       drawRebornCharacter(charCtx, "angry", 3, t * 2.1, 1.0);
 
@@ -859,7 +847,7 @@
       whyCtx.translate(w / 2 + (Math.random() - 0.5) * 34, h / 2 + (Math.random() - 0.5) * 34);
       whyCtx.scale(scale, scale);
       whyCtx.translate(-256, -256);
-      whyCtx.globalAlpha = 0.88;
+      whyCtx.globalAlpha = 0.92;
       whyCtx.drawImage(charCanvas, 0, 0);
       whyCtx.restore();
 
@@ -891,13 +879,14 @@
         whyCtx.fillText("왜?", w / 2 + (Math.random() - 0.5) * 20, h / 2 + (Math.random() - 0.5) * 20);
         whyCtx.restore();
       }
-
-      const slices = 5 + ((Math.random() * 6) | 0);
+      // Safari 안전: 자기 자신(whyCanvas) 대신 charCanvas에서 가로 찢어짐 추가
+      const slices = 4 + ((Math.random() * 5) | 0);
       for (let i = 0; i < slices; i++) {
-        const sy = Math.random() * h;
-        const sh = 4 + Math.random() * 24;
-        const sx = (Math.random() - 0.5) * 70;
-        whyCtx.drawImage(whyCanvas, 0, sy, w, sh, sx, sy, w, sh);
+        const sy = Math.random() * 512;
+        const sh = 6 + Math.random() * 24;
+        const sx = (Math.random() - 0.5) * 90;
+        const dy = (sy / 512) * h;
+        whyCtx.drawImage(charCanvas, 0, sy, 512, sh, w * 0.1 + sx, dy, w * 0.8, (sh / 512) * h);
       }
     }
 
@@ -974,12 +963,13 @@
       else if (mode === "eat" || mode === "play") faceKey = "happy";
       else if (isBlinking) faceKey = "sleep";
 
+      const BASE_SCALE = 0.55; // 캐릭터 크기 약 55%로 축소 (여유 공간 + 이목구비 분리 공간!)
       charCtx.clearRect(0, 0, 512, 512);
       charCtx.save();
-      charCtx.translate(256 + shakeX, 360 + bobY + shakeY);
+      charCtx.translate(256 + shakeX, 315 + bobY + shakeY);
       charCtx.rotate(tilt);
-      charCtx.scale(scaleX, scaleY);
-      charCtx.translate(-256, -360);
+      charCtx.scale(scaleX * BASE_SCALE, scaleY * BASE_SCALE);
+      charCtx.translate(-256, -320);
 
       // 볼 오물오물 (몸통 위, 눈 아래 y=353)
       if (mode === "eat" && lvl === 0 && loaded.body) {
