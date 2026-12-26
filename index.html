@@ -309,6 +309,8 @@
   <script>
     const SRC = {
       body: "./body.png",
+      hair: "./hair.png",
+      eyebrows: "./eyebrows.png",
       idle: "./idle.png",
       happy: "./happy.png",
       sleep: "./sleep.png",
@@ -974,6 +976,13 @@
         if (loaded[faceKey]) {
           c.drawImage(imgs[faceKey], 0, 0, 512, 512);
         }
+        // 앞머리 → 눈썹 (기본/웃음/수면일 때만 눈썹 표시!)
+        if (loaded.hair) {
+          c.drawImage(imgs.hair, 0, 0, 512, 512);
+        }
+        if ((faceKey === "idle" || faceKey === "happy" || faceKey === "sleep") && loaded.eyebrows) {
+          c.drawImage(imgs.eyebrows, 0, 0, 512, 512);
+        }
       }
     }
 
@@ -1146,6 +1155,10 @@
         charCtx.ellipse(332 - cheekOffsetX, 353 + cheekOffsetY, cheekSize * rightPuff, cheekSize * 0.56 * rightPuff, 0, 0, Math.PI * 2);
         charCtx.fill();
         if (loaded[faceKey]) charCtx.drawImage(imgs[faceKey], 0, 0, 512, 512);
+        if (loaded.hair) charCtx.drawImage(imgs.hair, 0, 0, 512, 512);
+        if ((faceKey === "idle" || faceKey === "happy" || faceKey === "sleep") && loaded.eyebrows) {
+          charCtx.drawImage(imgs.eyebrows, 0, 0, 512, 512);
+        }
       } else {
         drawRebornCharacter(charCtx, faceKey, lvl, t, detachFactor);
       }
