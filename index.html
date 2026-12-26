@@ -819,6 +819,7 @@
     let eatCombo = 0;
     let lastEatTime = 0;
     let fullTimer = 0;
+    let allmightTimer = 0;
     let idleWatchTimer = 0;
     let idleWatchCooldown = 0;
     let hairX = 0, hairY = 0, hairVX = 0, hairVY = 0;
@@ -941,20 +942,22 @@
           c.quadraticCurveTo(sx + Math.sin(t * 4 + i) * 5, sy - 8, sx, sy - 16);
           c.stroke();
         }
-      } else if (mode === "play") {
-        // 옆에서 같이 통통 튀는 파스텔 장난감 공!
-        const bp = Math.abs(Math.sin(t * 7.5));
-        const bx = 372 + Math.sin(t * 3.2) * 14;
-        const by = 438 - bp * 72;
-        c.fillStyle = "#fde68a";
-        c.beginPath();
-        c.arc(bx, by, 22, 0, Math.PI * 2);
-        c.fill();
-        c.stroke();
-        c.fillStyle = "#fb7185";
-        c.beginPath();
-        c.arc(bx - 4, by - 2, 10, 0, Math.PI * 2);
-        c.fill();
+      } else if (mode === "play" || allmightTimer > 0) {
+        if (mode === "play") {
+          // 옆에서 같이 통통 튀는 파스텔 장난감 공! (놀기 버튼 눌렀을 때만!)
+          const bp = Math.abs(Math.sin(t * 7.5));
+          const bx = 372 + Math.sin(t * 3.2) * 14;
+          const by = 438 - bp * 72;
+          c.fillStyle = "#fde68a";
+          c.beginPath();
+          c.arc(bx, by, 22, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          c.fillStyle = "#fb7185";
+          c.beginPath();
+          c.arc(bx - 4, by - 2, 10, 0, Math.PI * 2);
+          c.fill();
+        }
 
         // 왼쪽 옆에서 같이 통통 뛰는 쪼꼬미 올마이트 인형!
         const abp = Math.abs(Math.sin(t * 7.5 + 1.1));
@@ -1372,8 +1375,7 @@
 
       // 비밀 단어: "올마이트" → 눈 반짝이며 통통 튀기 + "당연히 내가 넘는다!!"
       if (msg.includes("올마이트")) {
-        mode = "play";
-        actionTimer = 2.4;
+        allmightTimer = 2.6;
         leafAngryTimer = 0;
         idleWatchTimer = 0;
         unlockEgg("allmight");
@@ -1717,6 +1719,7 @@
       if (blushTimer > 0) blushTimer -= dt;
       if (leafAngryTimer > 0) leafAngryTimer -= dt;
       if (fullTimer > 0) fullTimer -= dt;
+      if (allmightTimer > 0) allmightTimer -= dt;
       if (idleWatchCooldown > 0) idleWatchCooldown -= dt;
       if (getHorrorLevel() === 0 && mode === "idle" && !isPetting && blushTimer <= 0 && leafAngryTimer <= 0) {
         idleWatchTimer += dt;
@@ -1786,7 +1789,7 @@
       let chewPhase = 0;
       let tilt = 0;
 
-      if (mode === "play" && lvl === 0) {
+      if ((mode === "play" || allmightTimer > 0) && lvl === 0) {
         const bp = Math.abs(Math.sin(t * 9.0));
         bobY = -bp * 30;
         tilt = Math.sin(t * 4.5) * 0.13;
@@ -1812,7 +1815,7 @@
       else if (blushTimer > 0 && lvl === 0) faceKey = "blush";
       else if (petMoodTimer > 0 && lvl === 0) faceKey = "happy";
       else if (mode === "angry" || lvl >= 1) faceKey = "angry";
-      else if (mode === "eat" || mode === "play") faceKey = "happy";
+      else if (mode === "eat" || mode === "play" || allmightTimer > 0) faceKey = "happy";
       else if (isBlinking) faceKey = "sleep";
 
       const BASE_SCALE = 0.55; // 캐릭터 크기 약 55%로 축소 (여유 공간 + 이목구비 분리 공간!)
