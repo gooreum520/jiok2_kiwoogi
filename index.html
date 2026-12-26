@@ -879,11 +879,11 @@
         whyCtx.fillText("왜?", w / 2 + (Math.random() - 0.5) * 20, h / 2 + (Math.random() - 0.5) * 20);
         whyCtx.restore();
       }
-      // Safari 안전: 자기 자신(whyCanvas) 대신 charCanvas에서 가로 찢어짐 추가
+      // Safari 안전: 정수 + (512 - sh) 범위 안으로 엄격히 클램핑
       const slices = 4 + ((Math.random() * 5) | 0);
       for (let i = 0; i < slices; i++) {
-        const sy = Math.random() * 512;
-        const sh = 6 + Math.random() * 24;
+        const sh = Math.floor(6 + Math.random() * 24);
+        const sy = Math.floor(Math.random() * (512 - sh));
         const sx = (Math.random() - 0.5) * 90;
         const dy = (sy / 512) * h;
         whyCtx.drawImage(charCanvas, 0, sy, 512, sh, w * 0.1 + sx, dy, w * 0.8, (sh / 512) * h);
@@ -892,6 +892,15 @@
 
     let last = performance.now();
     function loop(now) {
+      try {
+        _renderFrame(now);
+      } catch (err) {
+        console.error("render error:", err);
+      } finally {
+        requestAnimationFrame(loop);
+      }
+    }
+    function _renderFrame(now) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const t = now / 1000;
@@ -920,7 +929,6 @@
 
       if (crisisActive) {
         renderWhyCrisis(now);
-        requestAnimationFrame(loop);
         return;
       }
 
@@ -994,8 +1002,8 @@
       if (lvl === 2) {
         const sliceCount = 3 + ((Math.random() * 5) | 0);
         for (let i = 0; i < sliceCount; i++) {
-          const sy = Math.random() * 512;
-          const sh = 6 + Math.random() * 22;
+          const sh = Math.floor(6 + Math.random() * 22);
+          const sy = Math.floor(Math.random() * (512 - sh));
           const sx = (Math.random() - 0.5) * 44;
           ctx.drawImage(charCanvas, 0, sy, 512, sh, sx, sy, 512, sh);
         }
@@ -1026,8 +1034,9 @@
 
       if (lvl === 1) {
         if (Math.random() < 0.08) {
-          const sy = Math.random() * 512;
-          ctx.drawImage(charCanvas, 0, sy, 512, 10, (Math.random() - 0.5) * 18, sy, 512, 10);
+          const sh = 10;
+          const sy = Math.floor(Math.random() * (512 - sh));
+          ctx.drawImage(charCanvas, 0, sy, 512, sh, (Math.random() - 0.5) * 18, sy, 512, sh);
         }
         updateNoise(50);
         ctx.save();
@@ -1074,8 +1083,6 @@
         }
         ctx.restore();
       }
-
-      requestAnimationFrame(loop);
     }
 
     syncHUD();
