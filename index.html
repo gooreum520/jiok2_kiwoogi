@@ -779,6 +779,23 @@
       osc.stop(t0 + 0.08);
     }
 
+    function playSlapSound() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const t0 = ac.currentTime;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(220, t0);
+      osc.frequency.exponentialRampToValueAtTime(85, t0 + 0.08);
+      g.gain.setValueAtTime(0.18, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.1);
+    }
+
     // 부드럽고 폭신한 쓰다듬기 "슥슥" 소리
     function playPetSound() {
       const ac = ensureAudio();
@@ -816,6 +833,9 @@
     let blushTimer = 0;
     let leafTapCount = 0;
     let leafAngryTimer = 0;
+    let hitAngryTimer = 0;
+    let hitShake = 0;
+    let bubblePopped = false;
     let eatCombo = 0;
     let lastEatTime = 0;
     let fullTimer = 0;
@@ -1069,11 +1089,13 @@
       ensureAudio();
       const pt = getCanvasPt(e);
       idleWatchTimer = 0;
+      bubblePopped = false;
       // 씻길 때 떠다니는 거품 터뜨리기 이스터에그!
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         if (p.type === "bubble" && Math.hypot(p.x - pt.x, p.y - pt.y) < 38) {
           particles.splice(i, 1);
+          bubblePopped = true;
           playBubblePopSound();
           stats.happy = clamp(stats.happy + 1);
           unlockEgg("bubble");
@@ -1150,7 +1172,7 @@
     });
 
     const stopPet = () => {
-      if (isPetting && petMoved < 14) {
+      if (isPetting && petMoved < 14 && !bubblePopped) {
         if (Math.abs(petStartX - 255) < 42 && Math.abs(petStartY - 421) < 38) {
           leafTapCount++;
           const lvl = getHorrorLevel();
@@ -1160,6 +1182,7 @@
           } else if (leafTapCount <= 5) {
             blushTimer = 2.6;
             leafAngryTimer = 0;
+            hitAngryTimer = 0;
             for (let i = 0; i < 4; i++) spawnHeart(256 + (Math.random() - 0.5) * 90, 210 + (Math.random() - 0.5) * 40);
             playChatPopSound();
             say(LEAF_LINES_BLUSH[leafTapCount - 1]);
@@ -1171,6 +1194,19 @@
             playStaticBurst(0.28, 0.15);
             say(pick(LEAF_LINES_ANGRY), "silent");
             syncHUD();
+          }
+        } else if (Math.abs(petStartX - 256) < 115 && petStartY > 140 && petStartY < 455) {
+          // 나뭇잎 외 머리/몸 톡 탭 → 때린 걸로 오해!
+          const lvl = getHorrorLevel();
+          if (lvl >= 2) {
+            say("왜?", "why");
+            playStaticBurst(0.26, 0.16);
+          } else {
+            blushTimer = 0;
+            hitAngryTimer = 2.6;
+            hitShake = 1.0;
+            playSlapSound();
+            say("잡몹 따위가 감히");
           }
         }
       }
@@ -1718,6 +1754,8 @@
       if (petMoodTimer > 0) petMoodTimer -= dt;
       if (blushTimer > 0) blushTimer -= dt;
       if (leafAngryTimer > 0) leafAngryTimer -= dt;
+      if (hitAngryTimer > 0) hitAngryTimer -= dt;
+      hitShake *= Math.pow(0.002, dt);
       if (fullTimer > 0) fullTimer -= dt;
       if (allmightTimer > 0) allmightTimer -= dt;
       if (idleWatchCooldown > 0) idleWatchCooldown -= dt;
@@ -1806,12 +1844,12 @@
       }
 
       const detachFactor = lvl >= 2 ? Math.min(1, (neglect - 60) / 35) : 0;
-      const shakeX = lvl >= 2 ? (Math.random() - 0.5) * 18 : (lvl === 1 ? (Math.random() - 0.5) * 2.5 : 0);
+      const shakeX = (lvl >= 2 ? (Math.random() - 0.5) * 18 : (lvl === 1 ? (Math.random() - 0.5) * 2.5 : 0)) + Math.sin(t * 70) * hitShake * 10;
       const shakeY = lvl >= 2 ? (Math.random() - 0.5) * 18 : (lvl === 1 ? (Math.random() - 0.5) * 2.5 : 0);
 
       let faceKey = "idle";
       if (mode === "sleep" && lvl === 0 && blushTimer <= 0 && leafAngryTimer <= 0) faceKey = "sleep";
-      else if (leafAngryTimer > 0) faceKey = "angry";
+      else if (leafAngryTimer > 0 || hitAngryTimer > 0) faceKey = "angry";
       else if (blushTimer > 0 && lvl === 0) faceKey = "blush";
       else if (petMoodTimer > 0 && lvl === 0) faceKey = "happy";
       else if (mode === "angry" || lvl >= 1) faceKey = "angry";
