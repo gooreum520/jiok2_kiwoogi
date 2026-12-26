@@ -955,6 +955,62 @@
         c.beginPath();
         c.arc(bx - 4, by - 2, 10, 0, Math.PI * 2);
         c.fill();
+
+        // 왼쪽 옆에서 같이 통통 뛰는 쪼꼬미 올마이트 인형!
+        const abp = Math.abs(Math.sin(t * 7.5 + 1.1));
+        const ax = 128;
+        const ay = 418 - abp * 34;
+        c.save();
+        c.translate(ax, ay);
+        c.rotate(Math.sin(t * 4.5 + 0.6) * 0.14);
+        c.strokeStyle = "#6b5b55";
+        c.lineWidth = 3.5;
+
+        // 몸통 (파란 히어로 슈트)
+        c.fillStyle = "#60a5fa";
+        c.beginPath();
+        c.roundRect(-20, 6, 40, 36, 12);
+        c.fill();
+        c.stroke();
+
+        // 가슴 빨간 포인트 + 노란 벨트
+        c.fillStyle = "#f87171";
+        c.beginPath();
+        c.moveTo(-14, 14); c.lineTo(14, 14); c.lineTo(0, 30); c.closePath();
+        c.fill();
+        c.fillStyle = "#fde047";
+        c.fillRect(-19, 30, 38, 6);
+
+        // 얼굴
+        c.fillStyle = "#fff7ed";
+        c.beginPath();
+        c.arc(0, -10, 21, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
+        // V자 금발 더듬이 (올마이트 시그니처!)
+        c.fillStyle = "#fef08a";
+        c.beginPath();
+        c.moveTo(-6, -24); c.lineTo(-22, -52); c.lineTo(-1, -30);
+        c.lineTo(1, -30); c.lineTo(22, -52); c.lineTo(6, -24);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        // 눈 & 활짝 웃는 치아 스마일!
+        c.fillStyle = "#3f3f46";
+        c.beginPath();
+        c.arc(-8, -12, 2.5, 0, Math.PI * 2);
+        c.arc(8, -12, 2.5, 0, Math.PI * 2);
+        c.fill();
+
+        c.fillStyle = "#ffffff";
+        c.beginPath();
+        c.arc(0, -5, 9, 0.08 * Math.PI, 0.92 * Math.PI);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        c.restore();
       } else if (mode === "sleep") {
         // 몸 아래쪽 포근한 파스텔 이불!
         c.fillStyle = "#ddd6fe";
