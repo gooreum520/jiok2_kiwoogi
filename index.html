@@ -69,7 +69,12 @@
       display: block;
       width: 100%;
       height: auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
     }
+    canvas:active { cursor: grabbing; }
     .bubble {
       position: absolute;
       top: 12px;
@@ -339,6 +344,7 @@
       wash: ["아오, 물 튀잖아!", "뽀득뽀득하긴 뭐가 뽀득뽀득이야.", "거품 눈 들어가잖아, 적당히 해."],
       sleep: ["건드리지 마라... 잘 거다.", "Zzz... 헛소리하지 말고 조용히 해."],
       wake: ["일어났다. 뭘 꼬나보냐.", "개운하네. 다음은 뭐냐?"],
+      pet: ["으… 뭘 만져, 귀찮게.", "야, 머리 헝클어지잖아.", "…흥, 조금만 더 해 봐.", "나쁘진 않네… 딱히 좋아서 그러는 건 아냐."],
       angry: ["배고프고 찝찝해서 열받네.", "방치할 거면 왜 키우냐?"],
       silent: ["…….", "………….", "…", "……"],
       idle: ["그딴 건 아무것도 아니야.", "심심한데 뭐 할 거 없냐?", "내가 최강이다. 잊지 마."]
@@ -598,6 +604,121 @@
       osc.start(t0);
       osc.stop(t0 + 0.09);
     }
+
+    // 부드럽고 폭신한 쓰다듬기 "슥슥" 소리
+    function playPetSound() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const t0 = ac.currentTime;
+      const dur = 0.14;
+      const len = Math.floor(ac.sampleRate * dur);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const filt = ac.createBiquadFilter();
+      filt.type = "bandpass";
+      filt.frequency.setValueAtTime(950, t0);
+      filt.frequency.exponentialRampToValueAtTime(1600, t0 + dur);
+      filt.Q.value = 1.8;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.001, t0);
+      g.gain.linearRampToValueAtTime(0.065, t0 + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      src.connect(filt);
+      filt.connect(g);
+      g.connect(ac.destination);
+      src.start(t0);
+    }
+
+    // ---- 쓰다듬기(직접 손가락/마우스 드래그) + 북실북실 머리 스프링 물리 ----
+    let isPetting = false;
+    let petLastX = 0, petLastY = 0;
+    let petAccumDist = 0;
+    let petSoundCooldown = 0;
+    let petMoodTimer = 0;
+    let hairX = 0, hairY = 0, hairVX = 0, hairVY = 0;
+    let hairRot = 0, hairVRot = 0;
+    let hairSquash = 0;
+
+    function getCanvasPt(e) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - r.left) / r.width) * 512,
+        y: ((e.clientY - r.top) / r.height) * 512
+      };
+    }
+
+    function spawnHeart(x, y) {
+      particles.push({
+        x: x + (Math.random() - 0.5) * 32,
+        y: y - 10 + (Math.random() - 0.5) * 18,
+        vx: (Math.random() - 0.5) * 40,
+        vy: -55 - Math.random() * 55,
+        life: 0.75 + Math.random() * 0.35,
+        type: "heart"
+      });
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      ensureAudio();
+      const pt = getCanvasPt(e);
+      isPetting = true;
+      petLastX = pt.x;
+      petLastY = pt.y;
+      petAccumDist = 0;
+      canvas.setPointerCapture?.(e.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!isPetting) return;
+      const pt = getCanvasPt(e);
+      const dx = pt.x - petLastX;
+      const dy = pt.y - petLastY;
+      petLastX = pt.x;
+      petLastY = pt.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 1.5) return;
+
+      const lvl = getHorrorLevel();
+      if (lvl >= 2) {
+        petAccumDist += dist;
+        if (petAccumDist > 55) {
+          petAccumDist = 0;
+          say(Math.random() < 0.5 ? "만지지 마." : "왜?", "why");
+          playStaticBurst(0.22, 0.16);
+        }
+        return;
+      }
+
+      hairVX += Math.max(-18, Math.min(18, dx)) * 16;
+      hairVY += Math.max(-12, Math.min(12, dy)) * 10;
+      hairVRot += Math.max(-14, Math.min(14, dx)) * 0.24;
+      hairSquash = Math.min(0.14, hairSquash + 0.04);
+      petMoodTimer = 1.25;
+
+      petAccumDist += dist;
+      if (petAccumDist >= 42) {
+        petAccumDist = 0;
+        stats.happy = clamp(stats.happy + 2);
+        neglect = clamp(neglect - 2);
+        spawnHeart(pt.x, Math.min(260, pt.y));
+        if (petSoundCooldown <= 0) {
+          playPetSound();
+          petSoundCooldown = 0.22;
+        }
+        if (Math.random() < 0.35 && mode !== "sleep") {
+          say(pick(LINES.pet));
+        }
+        syncHUD();
+      }
+    });
+
+    const stopPet = () => { isPetting = false; };
+    canvas.addEventListener("pointerup", stopPet);
+    canvas.addEventListener("pointercancel", stopPet);
+    canvas.addEventListener("pointerleave", stopPet);
 
     function updateDrone(lvl) {
       if (!droneGain || !audioCtx) return;
@@ -975,12 +1096,14 @@
         if (loaded[faceKey]) {
           c.drawImage(imgs[faceKey], 0, 0, 512, 512);
         }
-        // 앞머리 → 눈썹 (기본/웃음/수면일 때만 눈썹 표시!)
+        // 앞머리 → 눈썹 (북실북실 스프링 물리 적용! 기본/웃음/수면일 때만 눈썹 표시!)
         if (loaded.hair) {
-          c.drawImage(imgs.hair, 0, 0, 512, 512);
+          const hsx = 1 + hairSquash * 0.7;
+          const hsy = 1 - hairSquash * 0.65;
+          drawPartAtPivot(c, imgs.hair, 256, 210, hairX, hairY, hairRot, hsx, hsy);
         }
         if ((faceKey === "idle" || faceKey === "happy" || faceKey === "sleep") && loaded.eyebrows) {
-          c.drawImage(imgs.eyebrows, 0, 0, 512, 512);
+          drawPartAtPivot(c, imgs.eyebrows, 256, 215, hairX * 0.75, hairY * 0.65, hairRot * 0.75, 1 + hairSquash * 0.35, 1 - hairSquash * 0.35);
         }
       }
     }
@@ -1068,6 +1191,20 @@
       const t = now / 1000;
 
       if (crisisCooldown > 0) crisisCooldown -= dt;
+      if (petSoundCooldown > 0) petSoundCooldown -= dt;
+      if (petMoodTimer > 0) petMoodTimer -= dt;
+
+      // 머리 북실북실 스프링 복원 물리
+      const stiffness = 140;
+      const damping = 12;
+      hairVX += (-hairX * stiffness - hairVX * damping) * dt;
+      hairVY += (-hairY * stiffness - hairVY * damping) * dt;
+      hairX = Math.max(-22, Math.min(22, hairX + hairVX * dt));
+      hairY = Math.max(-14, Math.min(14, hairY + hairVY * dt));
+
+      hairVRot += (-hairRot * 130 - hairVRot * 11) * dt;
+      hairRot = Math.max(-0.18, Math.min(0.18, hairRot + hairVRot * dt));
+      hairSquash *= Math.pow(0.08, dt);
       if (flickerWhyTimer > 0) {
         flickerWhyTimer -= dt;
         if (flickerWhyTimer <= 0 && getHorrorLevel() === 2) say("…….", "silent");
@@ -1129,6 +1266,7 @@
 
       let faceKey = "idle";
       if (mode === "sleep" && lvl === 0) faceKey = "sleep";
+      else if (petMoodTimer > 0 && lvl === 0) faceKey = "happy";
       else if (mode === "angry" || lvl >= 1) faceKey = "angry";
       else if (mode === "eat" || mode === "play") faceKey = "happy";
       else if (isBlinking) faceKey = "sleep";
@@ -1246,6 +1384,11 @@
         } else if (p.type === "crumb") {
           ctx.fillStyle = "#f59e0b";
           ctx.fillRect(p.x, p.y, 8, 8);
+        } else if (p.type === "heart") {
+          ctx.fillStyle = "#fb7185";
+          ctx.font = "bold 26px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("♥", p.x, p.y);
         } else {
           ctx.fillStyle = "#f43f5e";
           ctx.beginPath();
