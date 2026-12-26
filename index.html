@@ -306,25 +306,27 @@
 
   <script>
     const SRC = {
-      body: "./body.png?v=11",
-      hair: "./hair.png?v=11",
-      eyebrows: "./eyebrows.png?v=11",
-      idle: "./idle.png?v=11",
-      happy: "./happy.png?v=11",
-      eat_l: "./eat_l.png?v=11",
-      eat_r: "./eat_r.png?v=11",
-      eat_l_eyes: "./eat_l_eyes.png?v=11",
-      eat_r_eyes: "./eat_r_eyes.png?v=11",
-      eat_l_mouth: "./eat_l_mouth.png?v=11",
-      eat_r_mouth: "./eat_r_mouth.png?v=11",
-      sleep: "./sleep.png?v=11",
-      angry: "./angry.png?v=11",
-      angry_eye_l: "./angry_eye_l.png?v=11",
-      angry_eye_r: "./angry_eye_r.png?v=11",
-      angry_mouth: "./angry_mouth.png?v=11",
-      idle_eye_l: "./idle_eye_l.png?v=11",
-      idle_eye_r: "./idle_eye_r.png?v=11",
-      idle_mouth: "./idle_mouth.png?v=11"
+      body: "./body.png?v=12",
+      body_blush: "./body_blush.png?v=12",
+      hair: "./hair.png?v=12",
+      eyebrows: "./eyebrows.png?v=12",
+      idle: "./idle.png?v=12",
+      happy: "./happy.png?v=12",
+      blush: "./blush.png?v=12",
+      eat_l: "./eat_l.png?v=12",
+      eat_r: "./eat_r.png?v=12",
+      eat_l_eyes: "./eat_l_eyes.png?v=12",
+      eat_r_eyes: "./eat_r_eyes.png?v=12",
+      eat_l_mouth: "./eat_l_mouth.png?v=12",
+      eat_r_mouth: "./eat_r_mouth.png?v=12",
+      sleep: "./sleep.png?v=12",
+      angry: "./angry.png?v=12",
+      angry_eye_l: "./angry_eye_l.png?v=12",
+      angry_eye_r: "./angry_eye_r.png?v=12",
+      angry_mouth: "./angry_mouth.png?v=12",
+      idle_eye_l: "./idle_eye_l.png?v=12",
+      idle_eye_r: "./idle_eye_r.png?v=12",
+      idle_mouth: "./idle_mouth.png?v=12"
     };
 
     const imgs = {};
@@ -635,12 +637,32 @@
     // ---- 쓰다듬기(직접 손가락/마우스 드래그) + 북실북실 머리 스프링 물리 ----
     let isPetting = false;
     let petLastX = 0, petLastY = 0;
+    let petStartX = 0, petStartY = 0, petMoved = 0;
     let petAccumDist = 0;
     let petSoundCooldown = 0;
     let petMoodTimer = 0;
+    let blushTimer = 0;
+    let leafTapCount = 0;
+    let leafAngryTimer = 0;
     let hairX = 0, hairY = 0, hairVX = 0, hairVY = 0;
     let hairRot = 0, hairVRot = 0;
     let hairSquash = 0;
+
+    const nowHour = new Date().getHours();
+    const isLateNight = (nowHour >= 2 && nowHour < 4);
+
+    const LEAF_LINES_BLUSH = [
+      "야… 어딜 만져!!",
+      "……!!",
+      "거긴 만지지 말라고…!",
+      "미, 미쳤냐?!",
+      "아 진짜 마지막이야…!"
+    ];
+    const LEAF_LINES_ANGRY = [
+      "…하지 말라고 했지.",
+      "그만하라고.",
+      "……."
+    ];
 
     function getCanvasPt(e) {
       const r = canvas.getBoundingClientRect();
@@ -667,6 +689,9 @@
       isPetting = true;
       petLastX = pt.x;
       petLastY = pt.y;
+      petStartX = pt.x;
+      petStartY = pt.y;
+      petMoved = 0;
       petAccumDist = 0;
       canvas.setPointerCapture?.(e.pointerId);
     });
@@ -679,6 +704,7 @@
       petLastX = pt.x;
       petLastY = pt.y;
       const dist = Math.hypot(dx, dy);
+      petMoved += dist;
       if (dist < 1.5) return;
 
       const lvl = getHorrorLevel();
@@ -715,7 +741,32 @@
       }
     });
 
-    const stopPet = () => { isPetting = false; };
+    const stopPet = () => {
+      if (isPetting && petMoved < 14) {
+        if (Math.abs(petStartX - 255) < 42 && Math.abs(petStartY - 421) < 38) {
+          leafTapCount++;
+          const lvl = getHorrorLevel();
+          if (lvl >= 2) {
+            say("…만지지 마.", "why");
+            playStaticBurst(0.26, 0.16);
+          } else if (leafTapCount <= 5) {
+            blushTimer = 2.6;
+            leafAngryTimer = 0;
+            for (let i = 0; i < 4; i++) spawnHeart(256 + (Math.random() - 0.5) * 90, 210 + (Math.random() - 0.5) * 40);
+            playChatPopSound();
+            say(LEAF_LINES_BLUSH[leafTapCount - 1]);
+          } else {
+            blushTimer = 0;
+            leafAngryTimer = 4.5;
+            neglect = clamp(neglect + 15);
+            playStaticBurst(0.28, 0.15);
+            say(pick(LEAF_LINES_ANGRY), "silent");
+            syncHUD();
+          }
+        }
+      }
+      isPetting = false;
+    };
     canvas.addEventListener("pointerup", stopPet);
     canvas.addEventListener("pointercancel", stopPet);
     canvas.addEventListener("pointerleave", stopPet);
@@ -868,6 +919,18 @@
 
       const lvl = getHorrorLevel();
       if (lvl >= 2) {
+        if (msg.includes("미안해") || msg.includes("미안")) {
+          say("……늦었어.", "silent");
+          playStaticBurst(0.14, 0.08);
+          setTimeout(() => {
+            if (getHorrorLevel() >= 2) {
+              say("왜?", "why");
+              playStaticBurst(0.24, 0.15);
+            }
+          }, 1400);
+          syncHUD();
+          return;
+        }
         const isWhy = Math.random() < 0.5;
         say(isWhy ? "왜?" : "…….", isWhy ? "why" : "silent");
         playStaticBurst(0.22, 0.14);
@@ -881,6 +944,20 @@
       }
       if (mode === "sleep") {
         say("Zzz... 자는데 왜 깨우고 난리냐.");
+        syncHUD();
+        return;
+      }
+
+      // 비밀 단어: "데쿠" → 부끄럼 표정 + 빨개진 바디 + 하트 이펙트 + "…..!!"
+      if (msg.includes("데쿠")) {
+        blushTimer = 3.2;
+        leafAngryTimer = 0;
+        playChatPopSound();
+        say("…..!!");
+        for (let i = 0; i < 8; i++) {
+          spawnHeart(256 + (Math.random() - 0.5) * 140, 190 + (Math.random() - 0.5) * 60);
+        }
+        stats.happy = clamp(stats.happy + 5);
         syncHUD();
         return;
       }
@@ -1028,7 +1105,8 @@
       // iOS Safari 호환: c.filter 없이 원본 파츠를 안정적으로 그림
       const bx = det * ((Math.random() - 0.5) * 14 + Math.sin(t * 4.5) * 10);
       const by = det * ((Math.random() - 0.5) * 12 + Math.cos(t * 3.8) * 8);
-      if (loaded.body) c.drawImage(imgs.body, bx, by, 512, 512);
+      const useBody = (faceKey === "blush" && loaded.body_blush) ? imgs.body_blush : imgs.body;
+      if (loaded.body) c.drawImage(useBody, bx, by, 512, 512);
 
       // 2단계 이상: 진짜 언니가 그린 눈·입이 뜯겨 나가 분리!
       if (det > 0.08 && loaded.angry_eye_l && loaded.angry_eye_r && loaded.angry_mouth) {
@@ -1106,7 +1184,7 @@
           const hsy = 1 - hairSquash * 0.65;
           drawPartAtPivot(c, imgs.hair, 256, 210, hairX, hairY, hairRot, hsx, hsy);
         }
-        if ((faceKey === "idle" || faceKey === "happy" || faceKey === "sleep") && loaded.eyebrows) {
+        if ((faceKey === "idle" || faceKey === "happy" || faceKey === "sleep" || faceKey === "blush") && loaded.eyebrows) {
           drawPartAtPivot(c, imgs.eyebrows, 256, 215, hairX * 0.75, hairY * 0.65, hairRot * 0.75, 1 + hairSquash * 0.35, 1 - hairSquash * 0.35);
         }
       }
@@ -1197,6 +1275,8 @@
       if (crisisCooldown > 0) crisisCooldown -= dt;
       if (petSoundCooldown > 0) petSoundCooldown -= dt;
       if (petMoodTimer > 0) petMoodTimer -= dt;
+      if (blushTimer > 0) blushTimer -= dt;
+      if (leafAngryTimer > 0) leafAngryTimer -= dt;
 
       // 머리 북실북실 스프링 복원 물리 (가발처럼 안 빠지고 제자리에서 문지르는 느낌!)
       const stiffness = 190;
@@ -1269,7 +1349,9 @@
       const shakeY = lvl >= 2 ? (Math.random() - 0.5) * 18 : (lvl === 1 ? (Math.random() - 0.5) * 2.5 : 0);
 
       let faceKey = "idle";
-      if (mode === "sleep" && lvl === 0) faceKey = "sleep";
+      if (mode === "sleep" && lvl === 0 && blushTimer <= 0 && leafAngryTimer <= 0) faceKey = "sleep";
+      else if (leafAngryTimer > 0) faceKey = "angry";
+      else if (blushTimer > 0 && lvl === 0) faceKey = "blush";
       else if (petMoodTimer > 0 && lvl === 0) faceKey = "happy";
       else if (mode === "angry" || lvl >= 1) faceKey = "angry";
       else if (mode === "eat" || mode === "play") faceKey = "happy";
@@ -1345,6 +1427,15 @@
         if (Math.random() < 0.015) playStaticBurst(0.11, 0.07);
       }
 
+      if (isLateNight && lvl === 0 && leafAngryTimer <= 0) {
+        ctx.fillStyle = "rgba(30, 27, 75, 0.24)";
+        ctx.fillRect(0, 0, 512, 512);
+      }
+      if (leafAngryTimer > 0 && lvl === 0) {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.42)";
+        ctx.fillRect(0, 0, 512, 512);
+      }
+
       if (lvl === 1) {
         if (Math.random() < 0.08) {
           const sh = 10;
@@ -1403,6 +1494,9 @@
       }
     }
 
+    if (isLateNight) {
+      say("…이 시간에 안 자고 왜 왔어?", "silent");
+    }
     syncHUD();
     requestAnimationFrame(loop);
   </script>
