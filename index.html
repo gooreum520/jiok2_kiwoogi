@@ -187,7 +187,7 @@
     <div class="tune" id="tune">
       <label>볼 X 오프셋 <input type="range" min="-80" max="80" value="0" oninput="cheekOffsetX=+this.value"></label>
       <label>볼 Y 오프셋 <input type="range" min="-80" max="80" value="0" oninput="cheekOffsetY=+this.value"></label>
-      <label>볼 크기 <input type="range" min="10" max="60" value="30" oninput="cheekSize=+this.value"></label>
+      <label>볼 크기 <input type="range" min="10" max="60" value="18" oninput="cheekSize=+this.value"></label>
     </div>
 
     <div class="note" id="img-status">파츠 로딩 확인 중...</div>
@@ -272,7 +272,7 @@
 
     let cheekOffsetX = 0;
     let cheekOffsetY = 0;
-    let cheekSize = 30;
+    let cheekSize = 18;
 
     const clamp = (v) => Math.max(0, Math.min(100, v));
     const toggleTune = () => document.getElementById("tune").classList.toggle("open");
@@ -385,34 +385,38 @@
       const t = now / 1000;
       let bobY = Math.sin(t * 2.4) * 5;
       let scaleX = 1, scaleY = 1;
+      let chewPhase = 0;
+      let tilt = 0;
 
       if (mode === "play") bobY = -Math.abs(Math.sin(t * 9)) * 28;
       else if (mode === "wash") {
         scaleX = 1 + Math.sin(t * 14) * 0.04;
         scaleY = 1 - Math.sin(t * 14) * 0.04;
       } else if (mode === "eat") {
-        scaleY = 1 + Math.sin(t * 13) * 0.03;
+        chewPhase = Math.sin(t * 13);
+        scaleY = 1 + chewPhase * 0.03;
+        tilt = chewPhase * 0.038;
       }
 
       ctx.save();
-      ctx.translate(256, 256 + bobY);
+      ctx.translate(256, 360 + bobY);
+      ctx.rotate(tilt);
       ctx.scale(scaleX, scaleY);
-      ctx.translate(-256, -256);
+      ctx.translate(-256, -360);
 
       if (loaded.body) ctx.drawImage(imgs.body, 0, 0, 512, 512);
 
       if (mode === "eat") {
-        const chewPhase = Math.sin(t * 13);
-        const leftPuff = chewPhase > 0 ? 1 + chewPhase * 0.45 : 0.7;
-        const rightPuff = chewPhase < 0 ? 1 + (-chewPhase) * 0.45 : 0.7;
+        const leftPuff = chewPhase > 0 ? 1 + chewPhase * 0.35 : 0.75;
+        const rightPuff = chewPhase < 0 ? 1 + (-chewPhase) * 0.35 : 0.75;
 
-        ctx.fillStyle = "rgba(251, 182, 206, 0.85)";
+        ctx.fillStyle = "rgba(251, 182, 206, 0.8)";
         ctx.beginPath();
-        ctx.ellipse(185 + cheekOffsetX, 315 + cheekOffsetY, cheekSize * leftPuff, cheekSize * 0.72 * leftPuff, 0, 0, Math.PI * 2);
+        ctx.ellipse(180 + cheekOffsetX, 353 + cheekOffsetY, cheekSize * leftPuff, cheekSize * 0.56 * leftPuff, 0, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.beginPath();
-        ctx.ellipse(327 - cheekOffsetX, 315 + cheekOffsetY, cheekSize * rightPuff, cheekSize * 0.72 * rightPuff, 0, 0, Math.PI * 2);
+        ctx.ellipse(332 - cheekOffsetX, 353 + cheekOffsetY, cheekSize * rightPuff, cheekSize * 0.56 * rightPuff, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
