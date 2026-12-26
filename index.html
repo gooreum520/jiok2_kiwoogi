@@ -1334,7 +1334,13 @@
       let chewPhase = 0;
       let tilt = 0;
 
-      if (mode === "play" && lvl === 0) bobY = -Math.abs(Math.sin(t * 9)) * 28;
+      if (mode === "play" && lvl === 0) {
+        const bp = Math.abs(Math.sin(t * 9.0));
+        bobY = -bp * 30;
+        tilt = Math.sin(t * 4.5) * 0.13;
+        scaleX = 1.07 - bp * 0.12;
+        scaleY = 0.93 + bp * 0.12;
+      }
       else if (mode === "wash" && lvl === 0) {
         scaleX = 1 + Math.sin(t * 14) * 0.04;
         scaleY = 1 - Math.sin(t * 14) * 0.04;
