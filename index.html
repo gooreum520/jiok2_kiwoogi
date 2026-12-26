@@ -11,8 +11,8 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: linear-gradient(160deg, #fff1f2 0%, #ffe4e6 50%, #fce7f3 100%);
-      color: #5c4048;
+      background: linear-gradient(160deg, #fff6f0 0%, #ffece2 50%, #fde8e1 100%);
+      color: #6b4c43;
       font-family: system-ui, -apple-system, sans-serif;
       padding: 16px;
       overflow-x: hidden;
@@ -27,11 +27,11 @@
       z-index: 2;
       width: 100%;
       max-width: 410px;
-      background: #fff7f8;
-      border: 3px solid #f9a8d4;
+      background: #fffaf6;
+      border: 3px solid #f2c2b2;
       border-radius: 28px;
       padding: 18px;
-      box-shadow: 0 20px 50px rgba(244, 114, 182, 0.22);
+      box-shadow: 0 20px 50px rgba(217, 130, 108, 0.2);
       transition: background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
     }
     body.dread-1 .shell { background: #1f1a19; border-color: #4b3a3a; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
@@ -47,7 +47,7 @@
     .title {
       font-weight: 800;
       font-size: 17px;
-      color: #db2777;
+      color: #c86452;
       transition: color 0.5s ease;
     }
     body.dread-1 .title { color: #d6c5c5; }
@@ -57,9 +57,9 @@
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
-      background: #fce7f3;
-      border: 1.5px solid #f9a8d4;
-      color: #be185d;
+      background: #fcebe4;
+      border: 1.5px solid #f2c2b2;
+      color: #b45a4a;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
     body.dread-1 .badge, body.dread-2 .badge, body.dread-3 .badge {
@@ -69,10 +69,10 @@
     }
     .screen-wrap {
       position: relative;
-      background: #fff5f7;
+      background: #fff7f2;
       border-radius: 18px;
       overflow: hidden;
-      border: 3px solid #f9a8d4;
+      border: 3px solid #f2c2b2;
       transition: border-color 0.5s, background 0.5s;
     }
     body.dread-1 .screen-wrap { border-color: #44403c; background: #cfc8be; }
@@ -158,11 +158,11 @@
       font-size: 12px;
     }
     .stat {
-      background: #ffffff;
-      border: 1.5px solid #fbcfe8;
+      background: #fffdfb;
+      border: 1.5px solid #f5d4c8;
       padding: 7px 9px;
       border-radius: 12px;
-      color: #831843;
+      color: #7c4d42;
       font-weight: 700;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
@@ -173,7 +173,7 @@
     }
     .bar {
       height: 7px;
-      background: #fce7f3;
+      background: #f9e4dc;
       border-radius: 999px;
       overflow: hidden;
       margin-top: 4px;
@@ -183,10 +183,10 @@
     .bar > i {
       display: block;
       height: 100%;
-      background: linear-gradient(90deg, #f9a8d4, #fb7185);
+      background: linear-gradient(90deg, #f4b29f, #ea8a72);
       transition: width .25s;
     }
-    .bar.neglect > i { background: linear-gradient(90deg, #f43f5e, #dc2626); }
+    .bar.neglect > i { background: linear-gradient(90deg, #e07a6d, #b83b36); }
     .actions {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -200,16 +200,16 @@
     }
     .chat-box input {
       flex: 1;
-      border: 1.5px solid #f9a8d4;
-      background: #ffffff;
-      color: #831843;
+      border: 1.5px solid #f2c2b2;
+      background: #fffdfb;
+      color: #6b443b;
       border-radius: 12px;
       padding: 9px 10px;
       font-size: 12px;
       outline: none;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
-    .chat-box input::placeholder { color: #f472b6; }
+    .chat-box input::placeholder { color: #d99b8c; }
     body.dread-1 .chat-box input, body.dread-2 .chat-box input, body.dread-3 .chat-box input {
       border-color: #57534e;
       background: #1c1917;
@@ -217,13 +217,13 @@
     }
     body.dread-1 .chat-box input::placeholder, body.dread-2 .chat-box input::placeholder, body.dread-3 .chat-box input::placeholder { color: #71717a; }
     button {
-      border: 1.5px solid #f9a8d4;
+      border: 1.5px solid #f2c2b2;
       border-radius: 12px;
       padding: 10px 6px;
       font-weight: 800;
       cursor: pointer;
-      background: #fce7f3;
-      color: #be185d;
+      background: #fcebe4;
+      color: #9e4f41;
       transition: background 0.3s, border-color 0.3s, color 0.3s;
     }
     body.dread-1 button, body.dread-2 button, body.dread-3 button {
@@ -337,9 +337,9 @@
       gap: 6px;
       font-size: 11px;
       font-weight: 800;
-      color: #be185d;
-      background: #fce7f3;
-      border: 1.5px solid #f9a8d4;
+      color: #9e4f41;
+      background: #fcebe4;
+      border: 1.5px solid #f2c2b2;
       padding: 4px 10px;
       border-radius: 999px;
       flex: 1;
@@ -367,9 +367,9 @@
     .chip-btn {
       font-size: 11px;
       font-weight: 800;
-      color: #be185d;
-      background: #ffffff;
-      border: 1.5px solid #f9a8d4;
+      color: #9e4f41;
+      background: #fffdfb;
+      border: 1.5px solid #f2c2b2;
       padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
@@ -1868,7 +1868,7 @@
         ? "#1e1b4b"
         : lvl === 2 ? "#160708"
         : lvl === 1 ? "#cfc8be"
-        : "#fff5f7";
+        : "#fff7f2";
       ctx.fillRect(0, 0, 512, 512);
 
       let bobY = lvl >= 1 ? 0 : Math.sin(t * 2.4) * 5;
