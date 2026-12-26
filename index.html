@@ -1474,8 +1474,8 @@
           const eatFace = (side === "l" && loaded.eat_l) ? "eat_l" : (loaded.eat_r ? "eat_r" : faceKey);
           if (loaded[eatFace]) charCtx.drawImage(imgs[eatFace], 0, 0, 512, 512);
         }
-        if (loaded.hair) charCtx.drawImage(imgs.hair, 0, 0, 512, 512);
         if (loaded.eyebrows) charCtx.drawImage(imgs.eyebrows, 0, 0, 512, 512);
+        if (loaded.hair) charCtx.drawImage(imgs.hair, 0, 0, 512, 512);
       } else {
         drawRebornCharacter(charCtx, faceKey, lvl, t, detachFactor);
       }
