@@ -607,6 +607,23 @@
       osc.stop(t0 + 0.09);
     }
 
+    function playBubblePopSound() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const t0 = ac.currentTime;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(520, t0);
+      osc.frequency.exponentialRampToValueAtTime(1250, t0 + 0.055);
+      g.gain.setValueAtTime(0.09, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.07);
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.08);
+    }
+
     // 부드럽고 폭신한 쓰다듬기 "슥슥" 소리
     function playPetSound() {
       const ac = ensureAudio();
@@ -644,6 +661,11 @@
     let blushTimer = 0;
     let leafTapCount = 0;
     let leafAngryTimer = 0;
+    let eatCombo = 0;
+    let lastEatTime = 0;
+    let fullTimer = 0;
+    let idleWatchTimer = 0;
+    let idleWatchCooldown = 0;
     let hairX = 0, hairY = 0, hairVX = 0, hairVY = 0;
     let hairRot = 0, hairVRot = 0;
     let hairSquash = 0;
@@ -686,6 +708,27 @@
     canvas.addEventListener("pointerdown", (e) => {
       ensureAudio();
       const pt = getCanvasPt(e);
+      idleWatchTimer = 0;
+      // 씻길 때 떠다니는 거품 터뜨리기 이스터에그!
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        if (p.type === "bubble" && Math.hypot(p.x - pt.x, p.y - pt.y) < 38) {
+          particles.splice(i, 1);
+          playBubblePopSound();
+          stats.happy = clamp(stats.happy + 1);
+          for (let j = 0; j < 4; j++) {
+            const ang = Math.random() * Math.PI * 2;
+            particles.push({
+              x: pt.x, y: pt.y,
+              vx: Math.cos(ang) * (50 + Math.random() * 50),
+              vy: Math.sin(ang) * (50 + Math.random() * 50),
+              life: 0.35, type: "drop"
+            });
+          }
+          syncHUD();
+          break;
+        }
+      }
       isPetting = true;
       petLastX = pt.x;
       petLastY = pt.y;
@@ -952,12 +995,26 @@
       if (msg.includes("데쿠")) {
         blushTimer = 3.2;
         leafAngryTimer = 0;
+        idleWatchTimer = 0;
         playChatPopSound();
         say("…..!!");
         for (let i = 0; i < 8; i++) {
           spawnHeart(256 + (Math.random() - 0.5) * 140, 190 + (Math.random() - 0.5) * 60);
         }
         stats.happy = clamp(stats.happy + 5);
+        syncHUD();
+        return;
+      }
+
+      // 비밀 단어: "올마이트" → 눈 반짝이며 통통 튀기 + "당연히 내가 넘는다!!"
+      if (msg.includes("올마이트")) {
+        mode = "play";
+        actionTimer = 2.4;
+        leafAngryTimer = 0;
+        idleWatchTimer = 0;
+        playPlaySound();
+        say("당연히 내가 넘는다!!");
+        stats.happy = clamp(stats.happy + 6);
         syncHUD();
         return;
       }
@@ -974,9 +1031,19 @@
 
     function doAction(act) {
       ensureAudio();
+      idleWatchTimer = 0;
       const prevLvl = getHorrorLevel();
       if (act === "eat") {
         mode = "eat"; actionTimer = 2.8;
+        const now = performance.now();
+        if (now - lastEatTime < 12000) eatCombo++;
+        else eatCombo = 1;
+        lastEatTime = now;
+        if (eatCombo >= 5) {
+          fullTimer = 8.0;
+          eatCombo = 0;
+          say("야… 터지겠어!");
+        }
         stats.hunger = clamp(stats.hunger + 22);
         stats.energy = clamp(stats.energy + 4);
         neglect = clamp(neglect - 18);
@@ -1277,6 +1344,18 @@
       if (petMoodTimer > 0) petMoodTimer -= dt;
       if (blushTimer > 0) blushTimer -= dt;
       if (leafAngryTimer > 0) leafAngryTimer -= dt;
+      if (fullTimer > 0) fullTimer -= dt;
+      if (idleWatchCooldown > 0) idleWatchCooldown -= dt;
+      if (lvl === 0 && mode === "idle" && !isPetting && blushTimer <= 0 && leafAngryTimer <= 0) {
+        idleWatchTimer += dt;
+        if (idleWatchTimer >= 10 && idleWatchCooldown <= 0) {
+          idleWatchTimer = 0;
+          idleWatchCooldown = 25;
+          say("…뭘 그렇게 뚫어져라 봐?");
+        }
+      } else {
+        idleWatchTimer = 0;
+      }
 
       // 머리 북실북실 스프링 복원 물리 (가발처럼 안 빠지고 제자리에서 문지르는 느낌!)
       const stiffness = 190;
@@ -1340,6 +1419,10 @@
         tilt = Math.sin(t * 4.5) * 0.13;
         scaleX = 1.07 - bp * 0.12;
         scaleY = 0.93 + bp * 0.12;
+      }
+      if (fullTimer > 0 && lvl === 0) {
+        scaleX *= 1.15;
+        scaleY *= 0.94;
       }
       else if (mode === "wash" && lvl === 0) {
         scaleX = 1 + Math.sin(t * 14) * 0.04;
@@ -1486,6 +1569,11 @@
           ctx.font = "bold 26px sans-serif";
           ctx.textAlign = "center";
           ctx.fillText("♥", p.x, p.y);
+        } else if (p.type === "drop") {
+          ctx.fillStyle = "#7dd3fc";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          ctx.fill();
         } else {
           ctx.fillStyle = "#f43f5e";
           ctx.beginPath();
