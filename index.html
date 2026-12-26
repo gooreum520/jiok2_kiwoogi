@@ -313,6 +313,8 @@
       eyebrows: "./eyebrows.png",
       idle: "./idle.png",
       happy: "./happy.png",
+      eat_l: "./eat_l.png",
+      eat_r: "./eat_r.png",
       sleep: "./sleep.png",
       angry: "./angry.png",
       angry_eye_l: "./angry_eye_l.png",
@@ -1119,7 +1121,7 @@
         scaleX = 1 + Math.sin(t * 14) * 0.04;
         scaleY = 1 - Math.sin(t * 14) * 0.04;
       } else if (mode === "eat" && lvl === 0) {
-        chewPhase = Math.sin(t * 13);
+        chewPhase = Math.sin(t * 8.5);
         scaleY = 1 + chewPhase * 0.03;
         tilt = chewPhase * 0.038;
       }
@@ -1142,7 +1144,7 @@
       charCtx.scale(scaleX * BASE_SCALE, scaleY * BASE_SCALE);
       charCtx.translate(-256, -320);
 
-      // 볼 오물오물 (몸통 위, 눈 아래 y=353)
+      // 볼 오물오물 (몸통 위, 눈 아래 y=353) + 좌우 씹는 표정(eat_l / eat_r) 교차!
       if (mode === "eat" && lvl === 0 && loaded.body) {
         charCtx.drawImage(imgs.body, 0, 0, 512, 512);
         const leftPuff = chewPhase > 0 ? 1 + chewPhase * 0.35 : 0.75;
@@ -1154,11 +1156,10 @@
         charCtx.beginPath();
         charCtx.ellipse(332 - cheekOffsetX, 353 + cheekOffsetY, cheekSize * rightPuff, cheekSize * 0.56 * rightPuff, 0, 0, Math.PI * 2);
         charCtx.fill();
-        if (loaded[faceKey]) charCtx.drawImage(imgs[faceKey], 0, 0, 512, 512);
+        const eatFace = (chewPhase > 0 && loaded.eat_l) ? "eat_l" : (chewPhase <= 0 && loaded.eat_r) ? "eat_r" : faceKey;
+        if (loaded[eatFace]) charCtx.drawImage(imgs[eatFace], 0, 0, 512, 512);
         if (loaded.hair) charCtx.drawImage(imgs.hair, 0, 0, 512, 512);
-        if ((faceKey === "idle" || faceKey === "happy" || faceKey === "sleep") && loaded.eyebrows) {
-          charCtx.drawImage(imgs.eyebrows, 0, 0, 512, 512);
-        }
+        if (loaded.eyebrows) charCtx.drawImage(imgs.eyebrows, 0, 0, 512, 512);
       } else {
         drawRebornCharacter(charCtx, faceKey, lvl, t, detachFactor);
       }
