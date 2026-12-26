@@ -1346,7 +1346,7 @@
       if (leafAngryTimer > 0) leafAngryTimer -= dt;
       if (fullTimer > 0) fullTimer -= dt;
       if (idleWatchCooldown > 0) idleWatchCooldown -= dt;
-      if (lvl === 0 && mode === "idle" && !isPetting && blushTimer <= 0 && leafAngryTimer <= 0) {
+      if (getHorrorLevel() === 0 && mode === "idle" && !isPetting && blushTimer <= 0 && leafAngryTimer <= 0) {
         idleWatchTimer += dt;
         if (idleWatchTimer >= 10 && idleWatchCooldown <= 0) {
           idleWatchTimer = 0;
