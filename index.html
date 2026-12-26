@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>지옥이 키우기</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #1c1917;
+      color: #f5f5f4;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 16px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 400px;
+      background: #292524;
+      border: 3px solid #57534e;
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    }
+    .title {
+      text-align: center;
+      font-weight: 800;
+      font-size: 17px;
+      margin-bottom: 10px;
+      color: #fde68a;
+    }
+    .screen-wrap {
+      position: relative;
+      background: #fffbeb;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid #44403c;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .bubble {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      background: rgba(28, 25, 23, 0.92);
+      color: #fef3c7;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      line-height: 1.35;
+      text-align: center;
+      pointer-events: none;
+    }
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    .stat {
+      background: #1c1917;
+      padding: 7px 9px;
+      border-radius: 10px;
+    }
+    .bar {
+      height: 7px;
+      background: #44403c;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      background: #fb7185;
+      transition: width .25s;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .chat-box {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chat-box input {
+      flex: 1;
+      border: 1px solid #57534e;
+      background: #1c1917;
+      color: #f5f5f4;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    button, .file-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #e7e5e4;
+      color: #1c1917;
+      font-size: 12px;
+      text-align: center;
+    }
+    button:active, .file-btn:active { transform: translateY(1px); }
+    .sub-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #d6d3d1;
+    }
+    .tune {
+      margin-top: 10px;
+      background: #1c1917;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 11px;
+      display: none;
+      gap: 6px;
+    }
+    .tune.open { display: grid; }
+    .tune label { display: flex; justify-content: space-between; gap: 8px; }
+    .note {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #a8a29e;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="title">지옥이 키우기</div>
+
+    <div class="screen-wrap">
+      <div class="bubble" id="bubble">뭘 쳐다보냐? 말 걸 거면 제대로 걸어.</div>
+      <canvas id="game" width="512" height="512"></canvas>
+    </div>
+
+    <div class="hud">
+      <div class="stat">배고픔 <span id="v-hunger">80</span><div class="bar"><i id="b-hunger" style="width:80%"></i></div></div>
+      <div class="stat">행복 <span id="v-happy">80</span><div class="bar"><i id="b-happy" style="width:80%"></i></div></div>
+      <div class="stat">청결 <span id="v-clean">80</span><div class="bar"><i id="b-clean" style="width:80%"></i></div></div>
+      <div class="stat">에너지 <span id="v-energy">80</span><div class="bar"><i id="b-energy" style="width:80%"></i></div></div>
+    </div>
+
+    <div class="actions">
+      <button onclick="doAction('eat')">밥 먹기</button>
+      <button onclick="doAction('play')">놀기</button>
+      <button onclick="doAction('wash')">씻기</button>
+      <button onclick="doAction('sleep')">자기</button>
+    </div>
+
+    <form class="chat-box" onsubmit="sendChat(event)">
+      <input id="chat-input" type="text" placeholder="지옥이한테 한마디 던져 봐..." autocomplete="off" />
+      <button type="submit" style="padding:0 14px;background:#fde68a;">말 걸기</button>
+    </form>
+
+    <div class="sub-row">
+      <span id="state-label">상태: IDLE</span>
+      <div style="display:flex;gap:6px;">
+        <label class="file-btn" style="padding:5px 9px;font-size:11px;">
+          파츠 교체
+          <input id="part-files" type="file" accept="image/png,image/*" multiple hidden onchange="loadLocalParts(event)" />
+        </label>
+        <button type="button" style="padding:5px 9px;font-size:11px;" onclick="toggleTune()">볼 조정</button>
+      </div>
+    </div>
+
+    <div class="tune" id="tune">
+      <label>볼 X 오프셋 <input type="range" min="-80" max="80" value="0" oninput="cheekOffsetX=+this.value"></label>
+      <label>볼 Y 오프셋 <input type="range" min="-80" max="80" value="0" oninput="cheekOffsetY=+this.value"></label>
+      <label>볼 크기 <input type="range" min="10" max="60" value="30" oninput="cheekSize=+this.value"></label>
+    </div>
+
+    <div class="note" id="img-status">파츠 로딩 확인 중...</div>
+  </div>
+
+  <script>
+    const SRC = {
+      body: "./image_901125.png",
+      idle: "./image_f6a995.png",
+      happy: "./image_a2d601.png",
+      sleep: "./image_1ccf0e.png",
+      angry: "./image_5ba0f7.png"
+    };
+
+    const imgs = {};
+    const loaded = { body: false, idle: false, happy: false, sleep: false, angry: false };
+
+    function attachImage(key, url) {
+      const im = new Image();
+      im.onload = () => { loaded[key] = true; updateImgStatus(); };
+      im.onerror = () => { loaded[key] = false; updateImgStatus(); };
+      im.src = url;
+      imgs[key] = im;
+    }
+
+    function updateImgStatus() {
+      const ok = Object.values(loaded).filter(Boolean).length;
+      document.getElementById("img-status").textContent =
+        ok === 5
+          ? "파츠 5/5 연결 완료 (GitHub Pages 준비됨)"
+          : `파츠 ${ok}/5 연결됨 — 누락 시 '파츠 교체'로 PNG 선택 가능`;
+    }
+
+    for (const [k, url] of Object.entries(SRC)) attachImage(k, url);
+
+    function loadLocalParts(e) {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        const name = f.name.toLowerCase();
+        const url = URL.createObjectURL(f);
+        if (name.includes("901125") || name.includes("body")) attachImage("body", url);
+        else if (name.includes("f6a995") || name.includes("idle")) attachImage("idle", url);
+        else if (name.includes("a2d601") || name.includes("happy")) attachImage("happy", url);
+        else if (name.includes("1ccf0e") || name.includes("sleep")) attachImage("sleep", url);
+        else if (name.includes("5ba0f7") || name.includes("angry")) attachImage("angry", url);
+      }
+      say("파츠 갈아끼웠네. 이제 제대로 움직여 보자.");
+    }
+
+    const LINES = {
+      eat: ["우걱우걱... 나쁘진 않네.", "하, 이 정도면 봐줄 만하다.", "볼 빵빵해진 거 쳐다보지 마."],
+      play: ["전력으로 덤벼!", "이 정도 속도로는 어림도 없지.", "흥, 조금은 재밌네."],
+      wash: ["아오, 물 튀잖아!", "뽀득뽀득하긴 뭐가 뽀득뽀득이야.", "거품 눈 들어가잖아, 적당히 해."],
+      sleep: ["건드리지 마라... 잘 거다.", "Zzz... 헛소리하지 말고 조용히 해."],
+      wake: ["일어났다. 뭘 꼬나보냐.", "개운하네. 다음은 뭐냐?"],
+      angry: ["배고프고 찝찝해서 열받네.", "방치할 거면 왜 키우냐?"],
+      idle: ["그딴 건 아무것도 아니야.", "심심한데 뭐 할 거 없냐?", "내가 최강이다. 잊지 마."]
+    };
+
+    const KEYWORDS = [
+      { keys: ["밥", "배고파", "먹어", "간식"], reply: ["밥 달라고? 지금 당장 내놔.", "매운 거 아니면 안 받는다."] },
+      { keys: ["안녕", "하이", "반가워"], reply: ["하, 뭐냐? 갑자기 아는 척은.", "그래, 왔냐."] },
+      { keys: ["귀여워", "예뻐", "사랑", "좋아"], reply: ["하?! 헛소리하지 마!", "뭐라는 거냐? 간지러운 소리 집어치워."] },
+      { keys: ["바보", "멍청", "못생"], reply: ["뭐?! 이 자식이 진짜...", "주제 파악이나 해라."] },
+      { keys: ["잘자", "졸려", "자라"], reply: ["누가 명령하래? ...뭐, 좀 눕긴 할게.", "시끄럽게만 하지 마."] },
+      { keys: ["씻어", "더러워", "냄새"], reply: ["깨끗하거든? 헛소리 마라.", "물 적당히 틀어라."] },
+      { keys: ["놀자", "심심"], reply: ["좋아, 제대로 상대해 주마.", "지쳐 떨어지기나 하지 마라."] }
+    ];
+
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const say = (text) => { document.getElementById("bubble").textContent = text; };
+
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const stats = { hunger: 80, happy: 80, clean: 80, energy: 80 };
+    let mode = "idle";
+    let actionTimer = 0;
+    let blinkTimer = 2.5;
+    let isBlinking = false;
+    let particles = [];
+
+    let cheekOffsetX = 0;
+    let cheekOffsetY = 0;
+    let cheekSize = 30;
+
+    const clamp = (v) => Math.max(0, Math.min(100, v));
+    const toggleTune = () => document.getElementById("tune").classList.toggle("open");
+
+    function spawnParticles(type) {
+      for (let i = 0; i < 10; i++) {
+        particles.push({
+          x: 256 + (Math.random() - 0.5) * 140,
+          y: 260 + (Math.random() - 0.5) * 90,
+          vx: (Math.random() - 0.5) * 90,
+          vy: -40 - Math.random() * 90,
+          life: 0.7 + Math.random() * 0.4,
+          type
+        });
+      }
+    }
+
+    function sendChat(e) {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = "";
+
+      if (mode === "sleep") {
+        say("Zzz... 자는데 왜 깨우고 난리냐.");
+        return;
+      }
+
+      const hit = KEYWORDS.find(item => item.keys.some(k => msg.includes(k)));
+      if (hit) say(pick(hit.reply));
+      else if (stats.hunger < 25 || stats.happy < 25 || stats.clean < 25) say(pick(LINES.angry));
+      else say(pick(LINES.idle));
+
+      stats.happy = clamp(stats.happy + 2);
+      syncHUD();
+    }
+
+    function doAction(act) {
+      if (act === "eat") {
+        mode = "eat"; actionTimer = 2.8;
+        stats.hunger = clamp(stats.hunger + 22);
+        stats.energy = clamp(stats.energy + 4);
+        spawnParticles("crumb"); say(pick(LINES.eat));
+      } else if (act === "play") {
+        mode = "play"; actionTimer = 2.4;
+        stats.happy = clamp(stats.happy + 22);
+        stats.energy = clamp(stats.energy - 12);
+        stats.hunger = clamp(stats.hunger - 6);
+        spawnParticles("spark"); say(pick(LINES.play));
+      } else if (act === "wash") {
+        mode = "wash"; actionTimer = 2.4;
+        stats.clean = clamp(stats.clean + 28);
+        spawnParticles("bubble"); say(pick(LINES.wash));
+      } else if (act === "sleep") {
+        mode = mode === "sleep" ? "idle" : "sleep";
+        actionTimer = mode === "sleep" ? 999 : 0;
+        say(mode === "sleep" ? pick(LINES.sleep) : pick(LINES.wake));
+      }
+      syncHUD();
+    }
+
+    setInterval(() => {
+      if (mode === "sleep") {
+        stats.energy = clamp(stats.energy + 3);
+        stats.hunger = clamp(stats.hunger - 1);
+      } else {
+        stats.hunger = clamp(stats.hunger - 1.5);
+        stats.happy = clamp(stats.happy - 1.2);
+        stats.clean = clamp(stats.clean - 1);
+        stats.energy = clamp(stats.energy - 1);
+      }
+      if (mode === "idle" && (stats.hunger < 25 || stats.happy < 25 || stats.clean < 25)) {
+        mode = "angry"; say(pick(LINES.angry));
+      } else if (mode === "angry" && stats.hunger >= 35 && stats.happy >= 35 && stats.clean >= 35) {
+        mode = "idle";
+      }
+      syncHUD();
+    }, 2500);
+
+    function syncHUD() {
+      for (const k of Object.keys(stats)) {
+        const v = Math.round(stats[k]);
+        document.getElementById("v-" + k).textContent = v;
+        document.getElementById("b-" + k).style.width = v + "%";
+      }
+      document.getElementById("state-label").textContent = "상태: " + mode.toUpperCase();
+    }
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      if (actionTimer > 0 && mode !== "sleep") {
+        actionTimer -= dt;
+        if (actionTimer <= 0) mode = (stats.hunger < 25 || stats.happy < 25) ? "angry" : "idle";
+      }
+
+      blinkTimer -= dt;
+      if (blinkTimer <= 0) {
+        isBlinking = !isBlinking;
+        blinkTimer = isBlinking ? 0.13 : (2.2 + Math.random() * 2.5);
+      }
+
+      ctx.clearRect(0, 0, 512, 512);
+      ctx.fillStyle = mode === "sleep" ? "#1e1b4b" : "#fffbeb";
+      ctx.fillRect(0, 0, 512, 512);
+
+      const t = now / 1000;
+      let bobY = Math.sin(t * 2.4) * 5;
+      let scaleX = 1, scaleY = 1;
+
+      if (mode === "play") bobY = -Math.abs(Math.sin(t * 9)) * 28;
+      else if (mode === "wash") {
+        scaleX = 1 + Math.sin(t * 14) * 0.04;
+        scaleY = 1 - Math.sin(t * 14) * 0.04;
+      } else if (mode === "eat") {
+        scaleY = 1 + Math.sin(t * 13) * 0.03;
+      }
+
+      ctx.save();
+      ctx.translate(256, 256 + bobY);
+      ctx.scale(scaleX, scaleY);
+      ctx.translate(-256, -256);
+
+      if (loaded.body) ctx.drawImage(imgs.body, 0, 0, 512, 512);
+
+      if (mode === "eat") {
+        const chewPhase = Math.sin(t * 13);
+        const leftPuff = chewPhase > 0 ? 1 + chewPhase * 0.45 : 0.7;
+        const rightPuff = chewPhase < 0 ? 1 + (-chewPhase) * 0.45 : 0.7;
+
+        ctx.fillStyle = "rgba(251, 182, 206, 0.85)";
+        ctx.beginPath();
+        ctx.ellipse(185 + cheekOffsetX, 315 + cheekOffsetY, cheekSize * leftPuff, cheekSize * 0.72 * leftPuff, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(327 - cheekOffsetX, 315 + cheekOffsetY, cheekSize * rightPuff, cheekSize * 0.72 * rightPuff, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      let faceKey = "idle";
+      if (mode === "sleep") faceKey = "sleep";
+      else if (mode === "angry") faceKey = "angry";
+      else if (mode === "eat" || mode === "play") faceKey = "happy";
+      else if (isBlinking) faceKey = "sleep";
+
+      if (loaded[faceKey]) ctx.drawImage(imgs[faceKey], 0, 0, 512, 512);
+
+      if (mode === "sleep") {
+        ctx.fillStyle = "#e0e7ff";
+        ctx.font = "bold 28px sans-serif";
+        ctx.fillText("Zzz", 355, 150 + Math.sin(t * 3) * 10);
+      }
+
+      ctx.restore();
+
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        if (p.type === "bubble") {
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (p.type === "crumb") {
+          ctx.fillStyle = "#f59e0b";
+          ctx.fillRect(p.x, p.y, 8, 8);
+        } else {
+          ctx.fillStyle = "#f43f5e";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    updateImgStatus();
+    syncHUD();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
