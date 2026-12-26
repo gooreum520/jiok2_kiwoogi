@@ -759,7 +759,7 @@
         const useIdleEyes = det < 0.45 && Math.sin(t * 2.1) > 0.3;
         const eyeL = useIdleEyes && loaded.idle_eye_l ? imgs.idle_eye_l : imgs.angry_eye_l;
         const eyeR = useIdleEyes && loaded.idle_eye_r ? imgs.idle_eye_r : imgs.angry_eye_r;
-        const mouth = loaded.angry_mouth;
+        const mouth = imgs.angry_mouth;
 
         const lx = -det * (36 + Math.sin(t * 7.2) * 24) + (Math.random() - 0.5) * 10 * det;
         const ly = -det * (28 + Math.cos(t * 6.4) * 26) + (Math.random() - 0.5) * 10 * det;
