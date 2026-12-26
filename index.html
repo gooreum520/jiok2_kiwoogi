@@ -1245,14 +1245,14 @@
         if (loaded[faceKey]) {
           c.drawImage(imgs[faceKey], 0, 0, 512, 512);
         }
-        // 앞머리 → 눈썹 (북실북실 스프링 물리 적용! 기본/웃음/수면일 때만 눈썹 표시!)
+        // 눈썹 → 앞머리 (맨 위에서부터 머리카락 → 눈썹 → 눈 순서!)
+        if ((faceKey === "idle" || faceKey === "happy" || faceKey === "sleep" || faceKey === "blush") && loaded.eyebrows) {
+          drawPartAtPivot(c, imgs.eyebrows, 256, 215, hairX * 0.75, hairY * 0.65, hairRot * 0.75, 1 + hairSquash * 0.35, 1 - hairSquash * 0.35);
+        }
         if (loaded.hair) {
           const hsx = 1 + hairSquash * 0.7;
           const hsy = 1 - hairSquash * 0.65;
           drawPartAtPivot(c, imgs.hair, 256, 210, hairX, hairY, hairRot, hsx, hsy);
-        }
-        if ((faceKey === "idle" || faceKey === "happy" || faceKey === "sleep" || faceKey === "blush") && loaded.eyebrows) {
-          drawPartAtPivot(c, imgs.eyebrows, 256, 215, hairX * 0.75, hairY * 0.65, hairRot * 0.75, 1 + hairSquash * 0.35, 1 - hairSquash * 0.35);
         }
       }
     }
