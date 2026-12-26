@@ -285,6 +285,111 @@
     }
     body.dread-2 .scanlines { opacity: 0.35; }
     body.dread-3 .scanlines { opacity: 0.65; }
+
+    .mini-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .lv-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #6b5b55;
+      background: #fef3c7;
+      border: 1.5px solid #d6c5b3;
+      padding: 4px 10px;
+      border-radius: 999px;
+      flex: 1;
+    }
+    .lv-track {
+      flex: 1;
+      height: 6px;
+      background: rgba(107, 91, 85, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .lv-fill {
+      height: 100%;
+      width: 0%;
+      background: #fb7185;
+      border-radius: 999px;
+      transition: width 0.25s;
+    }
+    .chip-btn {
+      font-size: 11px;
+      font-weight: 800;
+      color: #5c4b45;
+      background: #ffffff;
+      border: 1.5px solid #d6c5b3;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .dex-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 20px;
+    }
+    .dex-modal.open { display: flex; }
+    .dex-card {
+      width: 100%;
+      max-width: 340px;
+      background: #fffbeb;
+      border: 2.5px solid #6b5b55;
+      border-radius: 22px;
+      padding: 16px;
+      color: #4a3f3a;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    }
+    .dex-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+    .dex-list {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .dex-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid #e7dfd5;
+    }
+    .dex-item.found {
+      background: #ffe4e6;
+      border-color: #fda4af;
+      font-weight: 700;
+    }
+    .dex-close {
+      width: 100%;
+      border: none;
+      background: #6b5b55;
+      color: #fffbeb;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 9px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -299,6 +404,25 @@
     <div class="title-row">
       <div class="title" id="title-text">지옥이 키우기</div>
       <div class="badge" id="horror-badge">방치 0% · 안전</div>
+    </div>
+
+    <div class="mini-bar">
+      <div class="lv-pill">
+        <span id="lv-label">Lv.1</span>
+        <div class="lv-track"><div class="lv-fill" id="lv-fill"></div></div>
+      </div>
+      <button class="chip-btn" id="dex-btn" onclick="openDex()">📖 도감 0/7</button>
+    </div>
+
+    <div class="dex-modal" id="dex-modal" onclick="if(event.target===this) closeDex()">
+      <div class="dex-card">
+        <div class="dex-head">
+          <span>📖 이스터에그 도감</span>
+          <span id="dex-count">0 / 7</span>
+        </div>
+        <div class="dex-list" id="dex-list"></div>
+        <button class="dex-close" onclick="closeDex()">닫기</button>
+      </div>
     </div>
 
     <div class="screen-wrap">
@@ -704,6 +828,152 @@
     const nowHour = new Date().getHours();
     const isLateNight = (nowHour >= 2 && nowHour < 4);
 
+    // ---- 이스터에그 도감 + 호감도 레벨 (localStorage 저장) ----
+    const EGGS = [
+      { id: "deku", name: "비밀 단어: 데쿠", hint: "채팅으로 그 이름을 불러 보면…" },
+      { id: "allmight", name: "비밀 단어: 올마이트", hint: "동경하는 히어로의 이름" },
+      { id: "leaf6", name: "나뭇잎 6번 만지기", hint: "5번까진 참아 줄지도?" },
+      { id: "overfed", name: "배 꽉 참 (그만.)", hint: "밥을 계속 먹이면…" },
+      { id: "bubble", name: "거품 팡 터뜨리기", hint: "씻길 때 떠다니는 걸 눌러 봐" },
+      { id: "stare", name: "10초 멍때리기", hint: "아무것도 안 하고 지켜보기" },
+      { id: "latenight", name: "새벽 2~4시 접속", hint: "아주 늦은 밤에 찾아오기" }
+    ];
+    let foundEggs = {};
+    try { foundEggs = JSON.parse(localStorage.getItem("jiok2_eggs_v1") || "{}"); } catch (_) {}
+    let affection = 0;
+    try { affection = Number(localStorage.getItem("jiok2_aff_v1") || "0") || 0; } catch (_) {}
+    const LV_THRESHOLDS = [0, 25, 65, 120, 200];
+
+    function getLvInfo() {
+      let lv = 1;
+      for (let i = 1; i < LV_THRESHOLDS.length; i++) {
+        if (affection >= LV_THRESHOLDS[i]) lv = i + 1;
+      }
+      const cur = LV_THRESHOLDS[lv - 1];
+      const next = LV_THRESHOLDS[lv] || LV_THRESHOLDS[LV_THRESHOLDS.length - 1];
+      const pct = lv >= 5 ? 100 : Math.min(100, ((affection - cur) / (next - cur)) * 100);
+      return { lv, pct };
+    }
+
+    function addAffection(pts) {
+      const before = getLvInfo().lv;
+      affection += pts;
+      try { localStorage.setItem("jiok2_aff_v1", String(affection)); } catch (_) {}
+      const after = getLvInfo().lv;
+      if (after > before && getHorrorLevel() === 0) {
+        say(`…Lv.${after} 됐다. 흥, 딱히 기쁜 건 아냐.`);
+        for (let i = 0; i < 6; i++) spawnHeart(256 + (Math.random() - 0.5) * 120, 190 + (Math.random() - 0.5) * 40);
+        playPlaySound();
+      }
+      updateMetaUI();
+    }
+
+    function unlockEgg(id) {
+      if (foundEggs[id]) return;
+      foundEggs[id] = true;
+      try { localStorage.setItem("jiok2_eggs_v1", JSON.stringify(foundEggs)); } catch (_) {}
+      updateMetaUI();
+    }
+
+    function updateMetaUI() {
+      const cnt = EGGS.filter(e => foundEggs[e.id]).length;
+      const btn = document.getElementById("dex-btn");
+      if (btn) btn.textContent = `📖 도감 ${cnt}/${EGGS.length}`;
+      const dc = document.getElementById("dex-count");
+      if (dc) dc.textContent = `${cnt} / ${EGGS.length}`;
+      const info = getLvInfo();
+      const lvEl = document.getElementById("lv-label");
+      const fillEl = document.getElementById("lv-fill");
+      if (lvEl) lvEl.textContent = `Lv.${info.lv}`;
+      if (fillEl) fillEl.style.width = `${info.pct.toFixed(1)}%`;
+    }
+
+    function openDex() {
+      const list = document.getElementById("dex-list");
+      list.innerHTML = "";
+      EGGS.forEach(egg => {
+        const ok = !!foundEggs[egg.id];
+        const row = document.createElement("div");
+        row.className = "dex-item" + (ok ? " found" : "");
+        row.innerHTML = `<span>${ok ? "✅ " + egg.name : "🔒 ???"}</span><span style="opacity:.68;font-size:11px;">${ok ? "달성" : egg.hint}</span>`;
+        list.appendChild(row);
+      });
+      document.getElementById("dex-modal").classList.add("open");
+    }
+    function closeDex() {
+      document.getElementById("dex-modal").classList.remove("open");
+    }
+
+    // ---- 행동 소품(그림체 맞춤 손그림 벡터) ----
+    function drawProps(c, mode, lvl, t) {
+      if (lvl >= 1) return;
+      c.save();
+      c.strokeStyle = "#6b5b55";
+      c.lineWidth = 4;
+      c.lineJoin = "round";
+      c.lineCap = "round";
+
+      if (mode === "eat" && fullTimer <= 0) {
+        // 따끈한 파스텔 밥그릇 + 하얀 쌀밥 + 모락모락 김
+        c.fillStyle = "#ffffff";
+        c.beginPath();
+        c.ellipse(256, 444, 34, 16, 0, Math.PI, 0);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = "#fda4af";
+        c.beginPath();
+        c.moveTo(214, 444);
+        c.lineTo(298, 444);
+        c.quadraticCurveTo(292, 478, 256, 478);
+        c.quadraticCurveTo(220, 478, 214, 444);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        c.strokeStyle = "rgba(107,91,85,0.4)";
+        c.lineWidth = 2.5;
+        for (let i = -1; i <= 1; i++) {
+          const sx = 256 + i * 16;
+          const sy = 424 - ((t * 18 + (i + 1) * 7) % 18);
+          c.beginPath();
+          c.moveTo(sx, sy);
+          c.quadraticCurveTo(sx + Math.sin(t * 4 + i) * 5, sy - 8, sx, sy - 16);
+          c.stroke();
+        }
+      } else if (mode === "play") {
+        // 옆에서 같이 통통 튀는 파스텔 장난감 공!
+        const bp = Math.abs(Math.sin(t * 7.5));
+        const bx = 372 + Math.sin(t * 3.2) * 14;
+        const by = 438 - bp * 72;
+        c.fillStyle = "#fde68a";
+        c.beginPath();
+        c.arc(bx, by, 22, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.fillStyle = "#fb7185";
+        c.beginPath();
+        c.arc(bx - 4, by - 2, 10, 0, Math.PI * 2);
+        c.fill();
+      } else if (mode === "sleep") {
+        // 몸 아래쪽 포근한 파스텔 이불!
+        c.fillStyle = "#ddd6fe";
+        c.beginPath();
+        c.roundRect(172, 392, 168, 72, 26);
+        c.fill();
+        c.stroke();
+        c.strokeStyle = "rgba(107,91,85,0.35)";
+        c.lineWidth = 2.5;
+        c.setLineDash([8, 7]);
+        c.beginPath();
+        c.moveTo(192, 412);
+        c.lineTo(320, 412);
+        c.stroke();
+        c.setLineDash([]);
+      }
+      c.restore();
+    }
+
     const LEAF_LINES_BLUSH = [
       "야… 어딜 만져!!",
       "……!!",
@@ -747,6 +1017,8 @@
           particles.splice(i, 1);
           playBubblePopSound();
           stats.happy = clamp(stats.happy + 1);
+          unlockEgg("bubble");
+          addAffection(1);
           for (let j = 0; j < 4; j++) {
             const ang = Math.random() * Math.PI * 2;
             particles.push({
@@ -809,8 +1081,11 @@
           petSoundCooldown = 0.22;
         }
         if (Math.random() < 0.35 && mode !== "sleep") {
-          say(pick(LINES.pet));
+          const lv = getLvInfo().lv;
+          if (lv >= 4) say(pick(["…너한테만 허락해 주는 거다.", "헤헤… 아, 아니 웃은 거 아니거든!", "계속 쓰다듬어도 돼…."]));
+          else say(pick(LINES.pet));
         }
+        addAffection(1);
         syncHUD();
       }
     });
@@ -833,6 +1108,7 @@
             blushTimer = 0;
             leafAngryTimer = 4.5;
             neglect = clamp(neglect + 15);
+            unlockEgg("leaf6");
             playStaticBurst(0.28, 0.15);
             say(pick(LEAF_LINES_ANGRY), "silent");
             syncHUD();
@@ -1027,6 +1303,7 @@
         blushTimer = 3.2;
         leafAngryTimer = 0;
         idleWatchTimer = 0;
+        unlockEgg("deku");
         playChatPopSound();
         say("…..!!");
         for (let i = 0; i < 8; i++) {
@@ -1043,6 +1320,7 @@
         actionTimer = 2.4;
         leafAngryTimer = 0;
         idleWatchTimer = 0;
+        unlockEgg("allmight");
         playPlaySound();
         say("당연히 내가 넘는다!!");
         stats.happy = clamp(stats.happy + 6);
@@ -1075,10 +1353,12 @@
           eatCombo = 0;
           mode = "idle";
           actionTimer = 0;
+          unlockEgg("overfed");
           say("그만.", "silent");
           syncHUD();
           return;
         }
+        addAffection(3);
         stats.hunger = clamp(stats.hunger + 22);
         stats.energy = clamp(stats.energy + 4);
         neglect = clamp(neglect - 18);
@@ -1087,6 +1367,7 @@
         else { playStaticBurst(0.24, 0.14); say("…….", "silent"); }
       } else if (act === "play") {
         mode = "play"; actionTimer = 2.4;
+        addAffection(4);
         stats.happy = clamp(stats.happy + 22);
         stats.energy = clamp(stats.energy - 12);
         stats.hunger = clamp(stats.hunger - 6);
@@ -1386,6 +1667,7 @@
         if (idleWatchTimer >= 10 && idleWatchCooldown <= 0) {
           idleWatchTimer = 0;
           idleWatchCooldown = 25;
+          unlockEgg("stare");
           say("…뭘 그렇게 뚫어져라 봐?");
         }
       } else {
@@ -1515,6 +1797,7 @@
       charCtx.restore();
 
       ctx.drawImage(charCanvas, 0, 0);
+      drawProps(ctx, mode, lvl, t);
 
       if (lvl === 2) {
         const sliceCount = 3 + ((Math.random() * 5) | 0);
@@ -1618,8 +1901,10 @@
     }
 
     if (isLateNight) {
+      unlockEgg("latenight");
       say("…이 시간에 안 자고 왜 왔어?", "silent");
     }
+    updateMetaUI();
     syncHUD();
     requestAnimationFrame(loop);
   </script>
