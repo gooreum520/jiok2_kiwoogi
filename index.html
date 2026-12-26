@@ -692,10 +692,10 @@
         return;
       }
 
-      hairVX += Math.max(-18, Math.min(18, dx)) * 16;
-      hairVY += Math.max(-12, Math.min(12, dy)) * 10;
-      hairVRot += Math.max(-14, Math.min(14, dx)) * 0.24;
-      hairSquash = Math.min(0.14, hairSquash + 0.04);
+      hairVX += Math.max(-10, Math.min(10, dx)) * 6.5;
+      hairVY += Math.max(-8, Math.min(8, dy)) * 3.5;
+      hairVRot += Math.max(-8, Math.min(8, dx)) * 0.06;
+      hairSquash = Math.min(0.065, hairSquash + 0.02);
       petMoodTimer = 1.25;
 
       petAccumDist += dist;
@@ -1092,6 +1092,10 @@
           c.stroke();
           c.restore();
         }
+        // 새 body.png가 머리 없는 바디틀이므로 호러 분리 때도 hair.png는 유지!
+        if (loaded.hair) {
+          c.drawImage(imgs.hair, bx * 0.85, by * 0.85, 512, 512);
+        }
       } else {
         if (loaded[faceKey]) {
           c.drawImage(imgs[faceKey], 0, 0, 512, 512);
@@ -1194,17 +1198,17 @@
       if (petSoundCooldown > 0) petSoundCooldown -= dt;
       if (petMoodTimer > 0) petMoodTimer -= dt;
 
-      // 머리 북실북실 스프링 복원 물리
-      const stiffness = 140;
-      const damping = 12;
+      // 머리 북실북실 스프링 복원 물리 (가발처럼 안 빠지고 제자리에서 문지르는 느낌!)
+      const stiffness = 190;
+      const damping = 16;
       hairVX += (-hairX * stiffness - hairVX * damping) * dt;
       hairVY += (-hairY * stiffness - hairVY * damping) * dt;
-      hairX = Math.max(-22, Math.min(22, hairX + hairVX * dt));
-      hairY = Math.max(-14, Math.min(14, hairY + hairVY * dt));
+      hairX = Math.max(-5.5, Math.min(5.5, hairX + hairVX * dt));
+      hairY = Math.max(-2.5, Math.min(2.5, hairY + hairVY * dt));
 
-      hairVRot += (-hairRot * 130 - hairVRot * 11) * dt;
-      hairRot = Math.max(-0.18, Math.min(0.18, hairRot + hairVRot * dt));
-      hairSquash *= Math.pow(0.08, dt);
+      hairVRot += (-hairRot * 180 - hairVRot * 15) * dt;
+      hairRot = Math.max(-0.045, Math.min(0.045, hairRot + hairVRot * dt));
+      hairSquash *= Math.pow(0.04, dt);
       if (flickerWhyTimer > 0) {
         flickerWhyTimer -= dt;
         if (flickerWhyTimer <= 0 && getHorrorLevel() === 2) say("…….", "silent");
