@@ -143,9 +143,80 @@
       color: #a8a29e;
       text-align: center;
     }
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #1c1917;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .lock-screen.hidden { display: none; }
+    .lock-card {
+      width: 100%;
+      max-width: 320px;
+      background: #292524;
+      border: 3px solid #57534e;
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    }
+    .lock-card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: #fde68a;
+    }
+    .lock-card p {
+      margin: 0 0 16px;
+      font-size: 12px;
+      color: #d6d3d1;
+    }
+    .lock-form {
+      display: flex;
+      gap: 8px;
+    }
+    .lock-form input {
+      flex: 1;
+      border: 1px solid #57534e;
+      background: #1c1917;
+      color: #f5f5f4;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 15px;
+      text-align: center;
+      letter-spacing: 0.2em;
+      outline: none;
+    }
+    .lock-form button {
+      padding: 10px 16px;
+      background: #fde68a;
+      color: #1c1917;
+      border-radius: 12px;
+      font-weight: 800;
+    }
+    .lock-err {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #fb7185;
+      min-height: 16px;
+    }
   </style>
 </head>
 <body>
+  <div class="lock-screen" id="lock-screen">
+    <div class="lock-card">
+      <h2>🔒 지옥이 키우기</h2>
+      <p>비밀번호를 입력해야 들어올 수 있어!</p>
+      <form class="lock-form" onsubmit="checkPass(event)">
+        <input id="pass-input" type="password" inputmode="numeric" placeholder="••••" autocomplete="off" />
+        <button type="submit">입장</button>
+      </form>
+      <div class="lock-err" id="lock-err"></div>
+    </div>
+  </div>
+
   <div class="shell">
     <div class="title">지옥이 키우기</div>
 
@@ -194,6 +265,36 @@
   </div>
 
   <script>
+    const PASS_HASH = "1155b0007068f8e930964e11ee161fe2958854fa8c82746890802b8ec38c9e67";
+    const UNLOCK_KEY = "jiok2_unlocked_v1";
+
+    if (localStorage.getItem(UNLOCK_KEY) === "1") {
+      document.getElementById("lock-screen").classList.add("hidden");
+    }
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function checkPass(e) {
+      e.preventDefault();
+      const input = document.getElementById("pass-input");
+      const err = document.getElementById("lock-err");
+      const val = input.value.trim();
+      const hex = await sha256Hex(val);
+      if (hex === PASS_HASH) {
+        localStorage.setItem(UNLOCK_KEY, "1");
+        document.getElementById("lock-screen").classList.add("hidden");
+        err.textContent = "";
+      } else {
+        err.textContent = "비밀번호가 틀렸어! 다시 입력해 줘.";
+        input.value = "";
+        input.focus();
+      }
+    }
+
     const SRC = {
       body: "./image_901125.png",
       idle: "./image_f6a995.png",
