@@ -1692,11 +1692,28 @@
       badEndCanvas.width = 768;
       badEndCanvas.height = 768;
       const beStart = performance.now();
+      let titlePhase = 0;
       const drawWarpedStare = (now) => {
         if (!badEndActive) return;
         const elapsed = (now - beStart) * 0.001;
         badEndCtx.clearRect(0, 0, 768, 768);
         const u = Math.max(0, elapsed - 5.0);
+        // 3) Gradually hijack browser tab title in Japanese
+        if (elapsed >= 10.5 && titlePhase < 2) {
+          titlePhase = 2;
+          document.title = "死ね";
+        } else if (elapsed >= 5.0 && titlePhase < 1) {
+          titlePhase = 1;
+          document.title = "なぜ置いていったの";
+        }
+        // 4) Gradually bleed deep crimson tint across Jiok as 死ね fills behind
+        const redP = Math.max(0, Math.min(1, u / 8.0));
+        if (redP > 0.001) {
+          const sat = 1 + redP * 3.8;
+          const bri = 0.42 - redP * 0.06;
+          const con = 1.08 + redP * 0.52;
+          badEndCanvas.style.filter = `sepia(${redP.toFixed(3)}) hue-rotate(-52deg) saturate(${sat.toFixed(2)}) brightness(${bri.toFixed(3)}) contrast(${con.toFixed(2)})`;
+        }
         // Phase 1 (5s+): gradually stretch vertically tall (anchored near feet)
         const stretchY = 1.0 + Math.min(0.62, u * 0.13);
         const squashX = 1.0 - Math.min(0.14, u * 0.03);
