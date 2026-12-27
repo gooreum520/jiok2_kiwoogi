@@ -370,10 +370,29 @@
       display: flex;
     }
     .bad-end-canvas {
+      position: relative;
+      z-index: 2;
       width: min(38vw, 210px);
       height: min(38vw, 210px);
       display: block;
       filter: brightness(0.42) contrast(1.08);
+    }
+    .bad-end-wall {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .bad-end-shine {
+      position: absolute;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      font-weight: 900;
+      color: #c91414;
+      line-height: 1;
+      white-space: nowrap;
+      text-shadow: 0 0 14px rgba(201, 20, 20, 0.55);
+      user-select: none;
     }
 
     .scanlines {
@@ -525,6 +544,7 @@
   </div>
 
   <div class="bad-end-overlay" id="bad-end-overlay">
+    <div class="bad-end-wall" id="bad-end-wall"></div>
     <canvas class="bad-end-canvas" id="bad-end-canvas" width="512" height="512"></canvas>
   </div>
 
@@ -681,6 +701,7 @@
     const whyCtx = getP3Ctx(whyCanvas);
     const whyEscape = document.getElementById("why-escape");
     const badEndOverlay = document.getElementById("bad-end-overlay");
+    const badEndWall = document.getElementById("bad-end-wall");
     const badEndCanvas = document.getElementById("bad-end-canvas");
     const badEndCtx = getP3Ctx(badEndCanvas);
     const shell = document.getElementById("shell");
@@ -1089,6 +1110,7 @@
     let escapedWhyOnce = false;
     let badEndActive = false;
     let breathTimer = null;
+    let shineTimer = null;
     let leafTapCount = 0;
     let leafAngryTimer = 0;
     let hitAngryTimer = 0;
@@ -1664,6 +1686,36 @@
       playBreathCycle();
       if (breathTimer) clearInterval(breathTimer);
       breathTimer = setInterval(playBreathCycle, 2900);
+      // After 5 seconds of silent staring + heavy breathing, flood behind Jiok with red 死ね
+      if (badEndWall) badEndWall.innerHTML = "";
+      if (shineTimer) clearInterval(shineTimer);
+      setTimeout(() => {
+        if (!badEndActive || !badEndWall) return;
+        let count = 0;
+        const spawnShine = () => {
+          if (!badEndActive || count >= 140) {
+            if (shineTimer) { clearInterval(shineTimer); shineTimer = null; }
+            return;
+          }
+          const el = document.createElement("span");
+          el.className = "bad-end-shine";
+          el.textContent = "死ね";
+          const sz = 20 + Math.random() * 44;
+          el.style.fontSize = sz.toFixed(0) + "px";
+          el.style.left = (Math.random() * 98 - 6).toFixed(1) + "%";
+          el.style.top = (Math.random() * 98 - 4).toFixed(1) + "%";
+          el.style.transform = `rotate(${((Math.random() - 0.5) * 28).toFixed(1)}deg)`;
+          el.style.opacity = (0.55 + Math.random() * 0.45).toFixed(2);
+          el.style.color = Math.random() < 0.35 ? "#ff1f1f" : "#b81212";
+          badEndWall.appendChild(el);
+          count++;
+        };
+        for (let i = 0; i < 6; i++) spawnShine();
+        shineTimer = setInterval(() => {
+          spawnShine();
+          if (Math.random() < 0.6) spawnShine();
+        }, 90);
+      }, 5000);
     }
 
     function startWhyCrisis() {
