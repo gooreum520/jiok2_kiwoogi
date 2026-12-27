@@ -755,6 +755,7 @@
     let metalCooldown = 0;
 
     let mode = "idle";
+    let lastRoom = "play";
     let actionTimer = 0;
     let blinkTimer = 2.5;
     let isBlinking = false;
@@ -2336,10 +2337,8 @@
       }
 
       ctx.clearRect(0, 0, 512, 512);
-      const bgKey = mode === "eat" ? "bg_eat"
-        : mode === "wash" ? "bg_wash"
-        : mode === "sleep" ? "bg_sleep"
-        : "bg_play";
+      if (mode === "eat" || mode === "wash" || mode === "sleep" || mode === "play") lastRoom = mode;
+      const bgKey = "bg_" + lastRoom;
       if (lvl === 2) {
         ctx.fillStyle = "#160708";
         ctx.fillRect(0, 0, 512, 512);
