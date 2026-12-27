@@ -2173,16 +2173,23 @@
       charCtx.restore();
 
       if (lvl < 2) {
+        const lift = Math.max(0, -bobY);
+        const sFactor = Math.max(0.65, 1 - lift * 0.008);
+        const sAlpha = Math.max(0.10, (lvl === 1 ? 0.20 : 0.26) - lift * 0.003);
         ctx.save();
-        ctx.shadowColor = "rgba(64, 58, 66, 0.24)";
-        ctx.shadowBlur = 12;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 3;
-        ctx.drawImage(charCanvas, 0, 0);
+        ctx.translate(256 + shakeX * 0.4, 418);
+        ctx.scale(sFactor, sFactor * 0.26);
+        const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, 92);
+        grad.addColorStop(0, `rgba(110, 72, 66, ${sAlpha.toFixed(3)})`);
+        grad.addColorStop(1, "rgba(110, 72, 66, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 92, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
-      } else {
-        ctx.drawImage(charCanvas, 0, 0);
       }
+
+      ctx.drawImage(charCanvas, 0, 0);
 
       if (mode === "sleep" && lvl === 0) {
         ctx.fillStyle = "rgba(18, 22, 56, 0.22)";
