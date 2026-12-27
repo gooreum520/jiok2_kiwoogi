@@ -1074,6 +1074,7 @@
     let nextGlitchCooldown = 0;
     let escapedWhyOnce = false;
     let badEndActive = false;
+    let breathTimer = null;
     let leafTapCount = 0;
     let leafAngryTimer = 0;
     let hitAngryTimer = 0;
@@ -1595,6 +1596,38 @@
       return 0;
     }
 
+    function playBreathCycle() {
+      if (!badEndActive) return;
+      ensureAudio();
+      if (!audioCtx || audioCtx.state !== "running") return;
+      const now = audioCtx.currentTime;
+      const makePhase = (start, dur, f0, f1, peak) => {
+        const len = Math.floor(audioCtx.sampleRate * dur);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.Q.value = 1.6;
+        bp.frequency.setValueAtTime(f0, start);
+        bp.frequency.exponentialRampToValueAtTime(f1, start + dur);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(peak, start + dur * 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(audioCtx.destination);
+        src.start(start);
+        src.stop(start + dur + 0.05);
+      };
+      // Rough inhale -> pause -> heavy exhale
+      makePhase(now + 0.05, 0.95, 360, 560, 0.14);
+      makePhase(now + 1.18, 1.35, 500, 250, 0.19);
+    }
+
     function startBadEnd() {
       if (badEndActive) return;
       badEndActive = true;
@@ -1607,20 +1640,17 @@
       if (shell) shell.style.display = "none";
       badEndOverlay.classList.add("active");
       playStaticBurst(0.28, 0.14);
-      const drawStare = (now) => {
-        if (!badEndActive) return;
-        const bt = now * 0.001;
+      // Draw completely still (no floating/bobbing) staring straight at the screen
+      const drawStaticStare = () => {
         badEndCtx.clearRect(0, 0, 512, 512);
-        const breathe = Math.sin(bt * 1.4) * 3.0;
-        badEndCtx.save();
-        badEndCtx.translate(0, breathe);
         if (loaded.body) badEndCtx.drawImage(imgs.body, 0, 0, 512, 512);
         if (loaded.glitch_face) badEndCtx.drawImage(imgs.glitch_face, 0, 0, 512, 512);
         if (loaded.hair) badEndCtx.drawImage(imgs.hair, 0, 0, 512, 512);
-        badEndCtx.restore();
-        requestAnimationFrame(drawStare);
       };
-      requestAnimationFrame(drawStare);
+      drawStaticStare();
+      playBreathCycle();
+      if (breathTimer) clearInterval(breathTimer);
+      breathTimer = setInterval(playBreathCycle, 2900);
     }
 
     function startWhyCrisis() {
