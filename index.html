@@ -563,33 +563,35 @@
 
   <script>
     const SRC = {
-      body: "./body.png?v=76",
-      body_blush: "./body_blush.png?v=76",
-      full: "./full.png?v=76",
-      hair: "./hair.png?v=76",
-      eyebrows: "./eyebrows.png?v=76",
-      idle: "./idle.png?v=76",
-      happy: "./happy.png?v=76",
-      blush: "./blush.png?v=76",
-      eat_l: "./eat_l.png?v=76",
-      eat_r: "./eat_r.png?v=76",
-      eat_l_eyes: "./eat_l_eyes.png?v=76",
-      eat_r_eyes: "./eat_r_eyes.png?v=76",
-      eat_l_mouth: "./eat_l_mouth.png?v=76",
-      eat_r_mouth: "./eat_r_mouth.png?v=76",
-      sleep: "./sleep.png?v=76",
-      angry: "./angry.png?v=76",
-      angry_eye_l: "./angry_eye_l.png?v=76",
-      angry_eye_r: "./angry_eye_r.png?v=76",
-      angry_mouth: "./angry_mouth.png?v=76",
-      idle_eye_l: "./idle_eye_l.png?v=76",
-      idle_eye_r: "./idle_eye_r.png?v=76",
-      idle_mouth: "./idle_mouth.png?v=76",
-      bg_play: "./bg_play.jpg?v=76",
-      bg_eat: "./bg_eat.jpg?v=76",
-      bg_wash: "./bg_wash.jpg?v=76",
-      bg_sleep: "./bg_sleep.jpg?v=76",
-      cheek_blush: "./cheek_blush.png?v=76"
+      body: "./body.png?v=77",
+      body_blush: "./body_blush.png?v=77",
+      full: "./full.png?v=77",
+      hair: "./hair.png?v=77",
+      eyebrows: "./eyebrows.png?v=77",
+      idle: "./idle.png?v=77",
+      happy: "./happy.png?v=77",
+      blush: "./blush.png?v=77",
+      eat_l: "./eat_l.png?v=77",
+      eat_r: "./eat_r.png?v=77",
+      eat_l_eyes: "./eat_l_eyes.png?v=77",
+      eat_r_eyes: "./eat_r_eyes.png?v=77",
+      eat_l_mouth: "./eat_l_mouth.png?v=77",
+      eat_r_mouth: "./eat_r_mouth.png?v=77",
+      sleep: "./sleep.png?v=77",
+      angry: "./angry.png?v=77",
+      angry_eye_l: "./angry_eye_l.png?v=77",
+      angry_eye_r: "./angry_eye_r.png?v=77",
+      angry_mouth: "./angry_mouth.png?v=77",
+      idle_eye_l: "./idle_eye_l.png?v=77",
+      idle_eye_r: "./idle_eye_r.png?v=77",
+      idle_mouth: "./idle_mouth.png?v=77",
+      bg_play: "./bg_play.jpg?v=77",
+      bg_eat: "./bg_eat.jpg?v=77",
+      bg_wash: "./bg_wash.jpg?v=77",
+      bg_sleep: "./bg_sleep.jpg?v=77",
+      cheek_blush: "./cheek_blush.png?v=77",
+      body_full: "./body_full.png?v=77",
+      full_face: "./full_face.png?v=77"
     };
 
     const imgs = {};
@@ -1419,7 +1421,7 @@
             hitAngryTimer = 2.6;
             hitShake = 1.0;
             playSlapSound();
-            say("잡몹 따위가 감히");
+            say("…..하?");
           }
         }
       }
@@ -1833,7 +1835,7 @@
       const by = det * ((Math.random() - 0.5) * 12 + Math.cos(t * 3.8) * 8);
       const useBody = (faceKey === "blush" && loaded.body_blush) ? imgs.body_blush : imgs.body;
       if (loaded.body) c.drawImage(useBody, bx, by, 512, 512);
-      if (lvl === 0 && (faceKey === "happy" || mode === "wash") && faceKey !== "blush" && faceKey !== "angry" && loaded.cheek_blush) {
+      if (lvl === 0 && (faceKey === "happy" || mode === "wash" || faceKey === "blush") && faceKey !== "angry" && loaded.cheek_blush) {
         c.drawImage(imgs.cheek_blush, bx, by, 512, 512);
       }
 
@@ -2165,8 +2167,10 @@
         }
         if (loaded.eyebrows) charCtx.drawImage(imgs.eyebrows, 0, 0, 512, 512);
         if (loaded.hair) charCtx.drawImage(imgs.hair, 0, 0, 512, 512);
-      } else if (fullTimer > 0 && lvl === 0 && loaded.full) {
-        charCtx.drawImage(imgs.full, 0, 0, 512, 512);
+      } else if (fullTimer > 0 && lvl === 0 && loaded.body_full && loaded.full_face) {
+        charCtx.drawImage(imgs.body_full, 0, 0, 512, 512);
+        charCtx.drawImage(imgs.full_face, 0, 0, 512, 512);
+        if (loaded.hair) charCtx.drawImage(imgs.hair, 0, 0, 512, 512);
       } else {
         drawRebornCharacter(charCtx, faceKey, lvl, t, detachFactor);
       }
