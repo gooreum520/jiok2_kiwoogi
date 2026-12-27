@@ -1719,27 +1719,32 @@
         }
         requestAnimationFrame(drawWarpedStare);
       };
-      requestAnimationFrame(drawWarpedStare);
-      if (breathTimer) { clearInterval(breathTimer); breathTimer = null; }
-      try { breathAudio.currentTime = 0; } catch (_) {}
-      playBreathCycle();
-      // After 5 seconds, type red 死ね in uniform upright rows filling the whole screen behind Jiok
+      // 2초 완전 암전 후 지옥이 + 숨소리 + 3초 응시 -> 死ね 타이핑 시작!
+      badEndCanvas.style.opacity = "0";
       if (badEndWall) badEndWall.textContent = "";
+      if (breathTimer) { clearInterval(breathTimer); breathTimer = null; }
       if (shineTimer) clearInterval(shineTimer);
       setTimeout(() => {
-        if (!badEndActive || !badEndWall) return;
-        const unit = "死ね";
-        const maxChars = Math.ceil((window.innerWidth / 25) * (window.innerHeight / 31)) + 40;
-        let idx = 0;
-        shineTimer = setInterval(() => {
-          if (!badEndActive || idx >= maxChars) {
-            if (shineTimer) { clearInterval(shineTimer); shineTimer = null; }
-            return;
-          }
-          badEndWall.textContent += unit[idx % 2];
-          idx++;
-        }, 32);
-      }, 3000);
+        if (!badEndActive) return;
+        badEndCanvas.style.opacity = "1";
+        requestAnimationFrame(drawWarpedStare);
+        try { breathAudio.currentTime = 0; } catch (_) {}
+        playBreathCycle();
+        setTimeout(() => {
+          if (!badEndActive || !badEndWall) return;
+          const unit = "死ね";
+          const maxChars = Math.ceil((window.innerWidth / 25) * (window.innerHeight / 31)) + 40;
+          let idx = 0;
+          shineTimer = setInterval(() => {
+            if (!badEndActive || idx >= maxChars) {
+              if (shineTimer) { clearInterval(shineTimer); shineTimer = null; }
+              return;
+            }
+            badEndWall.textContent += unit[idx % 2];
+            idx++;
+          }, 32);
+        }, 3000);
+      }, 2000);
     }
 
     function startWhyCrisis() {
