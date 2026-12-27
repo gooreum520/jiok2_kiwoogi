@@ -1677,6 +1677,10 @@
       whyOverlay.classList.remove("active");
       whyEscape.classList.remove("show");
       updateDrone(0);
+      if (droneGain && audioCtx) { try { droneGain.disconnect(); } catch (_) {} droneGain = null; }
+      if (metalGain && audioCtx) { try { metalGain.disconnect(); } catch (_) {} metalGain = null; }
+      if (droneOsc) { try { droneOsc.stop(); droneOsc.disconnect(); } catch (_) {} droneOsc = null; }
+      if (metalOsc) { try { metalOsc.stop(); metalOsc.disconnect(); } catch (_) {} metalOsc = null; }
       if (shell) shell.style.display = "none";
       badEndOverlay.classList.add("active");
       // Prepare composite offscreen canvas for eerie stretch & connected head-slide warp
@@ -1972,7 +1976,7 @@
     }
 
     setInterval(() => {
-      if (crisisActive) return;
+      if (crisisActive || badEndActive) return;
       if (mode === "sleep") {
         stats.energy = clamp(stats.energy + 3);
         stats.hunger = clamp(stats.hunger - 1);
@@ -2264,6 +2268,7 @@
 
     let last = performance.now();
     function loop(now) {
+      if (badEndActive) return;
       try {
         _renderFrame(now);
       } catch (err) {
@@ -2632,6 +2637,15 @@
       say("…이 시간에 안 자고 왜 왔어?", "silent");
     }
     updateMetaUI();
+    window.addEventListener("pagehide", () => {
+      if (breathTimer) { clearInterval(breathTimer); breathTimer = null; }
+      if (shineTimer) { clearInterval(shineTimer); shineTimer = null; }
+      badEndActive = false;
+      if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; audioUnlocked = false; }
+    });
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) location.reload();
+    });
     syncHUD();
     requestAnimationFrame(loop);
   </script>
