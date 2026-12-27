@@ -743,13 +743,25 @@
     const clamp = (v) => Math.max(0, Math.min(100, v));
     const toggleTune = () => document.getElementById("tune").classList.toggle("open");
 
+    let audioUnlocked = false;
     function ensureAudio() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        if (!audioUnlocked) {
+          audioUnlocked = true;
+          const b = audioCtx.createBuffer(1, 1, 22050);
+          const s = audioCtx.createBufferSource();
+          s.buffer = b;
+          s.connect(audioCtx.destination);
+          s.start(0);
+        }
         return audioCtx;
       } catch (_) { return null; }
     }
+    ["touchstart", "pointerdown", "mousedown"].forEach((ev) => {
+      document.addEventListener(ev, () => { ensureAudio(); }, { capture: true, passive: true });
+    });
 
     function ensureDrone() {
       const ac = ensureAudio();
