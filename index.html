@@ -41,8 +41,8 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: linear-gradient(155deg, #fff5f9 0%, #f9edf6 52%, #f1e9f8 100%);
-      color: #6f567a;
+      background: linear-gradient(155deg, #fff6fa 0%, #ffeaf2 52%, #ffe2ee 100%);
+      color: #8f4e68;
       font-family: 'Paperlogy', system-ui, -apple-system, sans-serif;
       padding: 16px;
       overflow-x: hidden;
@@ -57,11 +57,11 @@
       z-index: 2;
       width: 100%;
       max-width: 410px;
-      background: #fffcff;
-      border: 3px solid #e6cde1;
+      background: #fffafd;
+      border: 3px solid #f7c6d8;
       border-radius: 30px;
       padding: 18px;
-      box-shadow: 0 20px 50px rgba(172, 124, 168, 0.22);
+      box-shadow: 0 20px 50px rgba(232, 146, 178, 0.25);
       transition: background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
     }
     body.dread-1 .shell { background: #1f1a19; border-color: #4b3a3a; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
@@ -78,7 +78,7 @@
       font-weight: 800;
       font-size: 18px;
       letter-spacing: -0.02em;
-      color: #8a649c;
+      color: #d46b94;
       transition: color 0.5s ease;
     }
     body.dread-1 .title { color: #d6c5c5; }
@@ -88,9 +88,9 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #f9ecf5;
-      border: 1.5px solid #e6cde1;
-      color: #8d689d;
+      background: #ffeef5;
+      border: 1.5px solid #f7c6d8;
+      color: #c9628b;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
     body.dread-1 .badge, body.dread-2 .badge, body.dread-3 .badge {
@@ -103,8 +103,8 @@
       background: #ffffff;
       border-radius: 22px;
       overflow: hidden;
-      border: 3px solid #e6cde1;
-      box-shadow: inset 0 2px 8px rgba(172, 124, 168, 0.08);
+      border: 3px solid #f7c6d8;
+      box-shadow: inset 0 2px 8px rgba(232, 146, 178, 0.12);
       transition: border-color 0.5s, background 0.5s;
     }
     body.dread-1 .screen-wrap { border-color: #44403c; background: #cfc8be; }
@@ -128,8 +128,8 @@
       min-width: 72px;
       max-width: 84%;
       background: #ffffff;
-      color: #6f567a;
-      border: 2.5px solid #b392c2;
+      color: #8f4e68;
+      border: 2.5px solid #ed9ebe;
       padding: 9px 16px;
       border-radius: 22px;
       font-family: 'Paperlogy', system-ui, sans-serif;
@@ -137,7 +137,7 @@
       font-weight: 600;
       line-height: 1.4;
       text-align: center;
-      box-shadow: 0 3px 0 rgba(156, 124, 174, 0.28);
+      box-shadow: 0 3px 0 rgba(237, 158, 190, 0.32);
       pointer-events: none;
       z-index: 3;
       transition: background 0.25s, color 0.25s, border-color 0.25s, letter-spacing 0.25s;
@@ -150,7 +150,7 @@
       transform: translateX(-50%);
       border-width: 11px 9px 0 9px;
       border-style: solid;
-      border-color: #b392c2 transparent transparent transparent;
+      border-color: #ed9ebe transparent transparent transparent;
     }
     .bubble::after {
       content: "";
@@ -191,11 +191,11 @@
       font-size: 12px;
     }
     .stat {
-      background: #fff9fd;
-      border: 1.5px solid #ebd3e6;
+      background: #fff7fb;
+      border: 1.5px solid #f7d0df;
       padding: 8px 10px;
       border-radius: 14px;
-      color: #7d5b8c;
+      color: #b55a7e;
       font-weight: 700;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
@@ -206,7 +206,7 @@
     }
     .bar {
       height: 8px;
-      background: #f5e6f2;
+      background: #ffe3ee;
       border-radius: 999px;
       overflow: hidden;
       margin-top: 5px;
@@ -216,11 +216,11 @@
     .bar > i {
       display: block;
       height: 100%;
-      background: linear-gradient(90deg, #f3b8d6, #c49cd4);
+      background: linear-gradient(90deg, #ffbdd5, #f58cb4);
       border-radius: 999px;
       transition: width .25s;
     }
-    .bar.neglect > i { background: linear-gradient(90deg, #e48aa8, #b84a6b); }
+    .bar.neglect > i { background: linear-gradient(90deg, #f48ca3, #cc4466); }
     .actions {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -234,9 +234,9 @@
     }
     .chat-box input {
       flex: 1;
-      border: 2px solid #e6cde1;
+      border: 2px solid #f7c6d8;
       background: #fffafd;
-      color: #6f567a;
+      color: #8f4e68;
       font-family: 'Paperlogy', system-ui, sans-serif;
       border-radius: 14px;
       padding: 9px 12px;
@@ -245,7 +245,7 @@
       outline: none;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
-    .chat-box input::placeholder { color: #c7a9c6; }
+    .chat-box input::placeholder { color: #e2a4bc; }
     body.dread-1 .chat-box input, body.dread-2 .chat-box input, body.dread-3 .chat-box input {
       border-color: #57534e;
       background: #1c1917;
@@ -253,7 +253,7 @@
     }
     body.dread-1 .chat-box input::placeholder, body.dread-2 .chat-box input::placeholder, body.dread-3 .chat-box input::placeholder { color: #71717a; }
     button {
-      border: 2px solid #e6cde1;
+      border: 2px solid #f5b8cf;
       border-radius: 14px;
       padding: 10px 6px;
       font-family: 'Paperlogy', system-ui, sans-serif;
@@ -261,14 +261,14 @@
       font-size: 12.5px;
       text-align: center;
       cursor: pointer;
-      background: #fff6fc;
-      color: #7d5b8c;
-      box-shadow: 0 3px 0 #e6cde1;
+      background: linear-gradient(180deg, #fff5f9 0%, #ffe6f0 100%);
+      color: #b5547a;
+      box-shadow: 0 3px 0 #f2adc7;
       transition: background 0.25s, border-color 0.25s, color 0.25s, transform 0.1s, box-shadow 0.1s;
     }
     button:active {
       transform: translateY(2px);
-      box-shadow: 0 1px 0 #e6cde1;
+      box-shadow: 0 1px 0 #f2adc7;
     }
     body.dread-1 button, body.dread-2 button, body.dread-3 button {
       border-color: #44403c;
@@ -378,9 +378,9 @@
       gap: 6px;
       font-size: 11px;
       font-weight: 700;
-      color: #8a649c;
-      background: #f9ecf5;
-      border: 1.5px solid #e6cde1;
+      color: #c9628b;
+      background: #ffeef5;
+      border: 1.5px solid #f7c6d8;
       padding: 5px 11px;
       border-radius: 999px;
       flex: 1;
