@@ -1039,6 +1039,7 @@
     let petMoodTimer = 0;
     let blushTimer = 0;
     let flapArmsTimer = 0;
+    let hitFlapTimer = 0;
     let leafTapCount = 0;
     let leafAngryTimer = 0;
     let hitAngryTimer = 0;
@@ -1430,8 +1431,17 @@
           if (lvl >= 2) {
             say("왜?", "why");
             playStaticBurst(0.26, 0.16);
+          } else if (getLvInfo().lv >= 5) {
+            blushTimer = 0;
+            hitAngryTimer = 0;
+            hitFlapTimer = 2.4;
+            flapArmsTimer = 2.4;
+            hitShake = 0.6;
+            playSlapSound();
+            say("하지마!");
           } else {
             blushTimer = 0;
+            hitFlapTimer = 0;
             hitAngryTimer = 2.6;
             hitShake = 1.0;
             playSlapSound();
@@ -1847,7 +1857,7 @@
       // iOS Safari 호환: c.filter 없이 원본 파츠를 안정적으로 그림
       const bx = det * ((Math.random() - 0.5) * 14 + Math.sin(t * 4.5) * 10);
       const by = det * ((Math.random() - 0.5) * 12 + Math.cos(t * 3.8) * 8);
-      if (faceKey === "blush" && lvl === 0 && flapArmsTimer > 0 && loaded.body_blush_noarms && loaded.arm_l && loaded.arm_r) {
+      if (lvl === 0 && (faceKey === "blush" || hitFlapTimer > 0) && flapArmsTimer > 0 && loaded.body_blush_noarms && loaded.arm_l && loaded.arm_r) {
         const flap = Math.sin(t * 22) * 0.34;
         // Draw arms BEHIND the clean closed torso so joints are 100% seamless!
         c.save();
@@ -2048,6 +2058,7 @@
       if (petMoodTimer > 0) petMoodTimer -= dt;
       if (blushTimer > 0) blushTimer -= dt;
       if (flapArmsTimer > 0) flapArmsTimer -= dt;
+      if (hitFlapTimer > 0) hitFlapTimer -= dt;
       if (leafAngryTimer > 0) leafAngryTimer -= dt;
       if (hitAngryTimer > 0) hitAngryTimer -= dt;
       hitShake *= Math.pow(0.002, dt);
@@ -2162,6 +2173,7 @@
       let faceKey = "idle";
       if (mode === "sleep" && lvl === 0 && blushTimer <= 0 && leafAngryTimer <= 0) faceKey = "sleep";
       else if (leafAngryTimer > 0 || hitAngryTimer > 0) faceKey = "angry";
+      else if (hitFlapTimer > 0 && lvl === 0) faceKey = "idle";
       else if (blushTimer > 0 && lvl === 0) faceKey = "blush";
       else if (petMoodTimer > 0 && lvl === 0) faceKey = "happy";
       else if (mode === "angry" || lvl >= 1) faceKey = "angry";
