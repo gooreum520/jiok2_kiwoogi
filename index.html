@@ -1087,7 +1087,7 @@
       filt.Q.value = 1.8;
       const g = ac.createGain();
       g.gain.setValueAtTime(0.001, t0);
-      g.gain.linearRampToValueAtTime(0.065, t0 + 0.04);
+      g.gain.linearRampToValueAtTime(0.14, t0 + 0.04);
       g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
       src.connect(filt);
       filt.connect(g);
