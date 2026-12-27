@@ -1833,9 +1833,9 @@
       // iOS Safari 호환: c.filter 없이 원본 파츠를 안정적으로 그림
       const bx = det * ((Math.random() - 0.5) * 14 + Math.sin(t * 4.5) * 10);
       const by = det * ((Math.random() - 0.5) * 12 + Math.cos(t * 3.8) * 8);
-      const useBody = (faceKey === "blush" && loaded.body_blush) ? imgs.body_blush : imgs.body;
+      const useBody = imgs.body;
       if (loaded.body) c.drawImage(useBody, bx, by, 512, 512);
-      if (lvl === 0 && (faceKey === "happy" || mode === "wash") && faceKey !== "blush" && faceKey !== "angry" && loaded.cheek_blush) {
+      if (lvl === 0 && (faceKey === "happy" || mode === "wash" || faceKey === "blush") && faceKey !== "angry" && loaded.cheek_blush) {
         c.drawImage(imgs.cheek_blush, bx, by, 512, 512);
       }
 
