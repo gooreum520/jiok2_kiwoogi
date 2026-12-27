@@ -801,6 +801,7 @@
 
     // 기괴한 쇠 긁는 소리 (불협화음 고주파 + 날카로운 밴드패스 노이즈)
     function playMetalScrape(lvl = 1) {
+      if (badEndActive) return;
       const ac = ensureAudio();
       if (!ac) return;
       try {
@@ -1652,7 +1653,6 @@
       updateDrone(0);
       if (shell) shell.style.display = "none";
       badEndOverlay.classList.add("active");
-      playStaticBurst(0.28, 0.14);
       // Draw completely still (no floating/bobbing) staring straight at the screen
       const drawStaticStare = () => {
         badEndCtx.clearRect(0, 0, 512, 512);
