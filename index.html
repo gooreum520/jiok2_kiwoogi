@@ -646,22 +646,28 @@
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
-        if (!droneOsc) {
-          droneOsc = audioCtx.createOscillator();
-          droneGain = audioCtx.createGain();
-          droneOsc.type = "sawtooth";
-          droneOsc.frequency.value = 46;
-          droneGain.gain.value = 0;
-          const filter = audioCtx.createBiquadFilter();
-          filter.type = "lowpass";
-          filter.frequency.value = 140;
-          droneOsc.connect(filter);
-          filter.connect(droneGain);
-          droneGain.connect(audioCtx.destination);
-          droneOsc.start();
-        }
         return audioCtx;
       } catch (_) { return null; }
+    }
+
+    function ensureDrone() {
+      const ac = ensureAudio();
+      if (!ac) return null;
+      if (!droneOsc) {
+        droneOsc = ac.createOscillator();
+        droneGain = ac.createGain();
+        droneOsc.type = "sawtooth";
+        droneOsc.frequency.value = 46;
+        droneGain.gain.value = 0;
+        const filter = ac.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 140;
+        droneOsc.connect(filter);
+        filter.connect(droneGain);
+        droneGain.connect(ac.destination);
+        droneOsc.start();
+      }
+      return ac;
     }
 
     // ---- 귀여운 행동 효과음 (Web Audio API 합성) ----
@@ -1291,15 +1297,22 @@
     canvas.addEventListener("pointerleave", stopPet);
 
     function updateDrone(lvl) {
+      const shouldPlay = horrorEnabled && (lvl >= 2 || crisisActive);
+      if (!shouldPlay) {
+        if (droneGain && audioCtx) {
+          droneGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          droneGain.gain.setValueAtTime(0, audioCtx.currentTime);
+        }
+        return;
+      }
+      ensureDrone();
       if (!droneGain || !audioCtx) return;
-      const target = (!horrorEnabled || lvl === 0) ? 0
-        : crisisActive ? 0.14
+      const target = crisisActive ? 0.14
         : lvl === 3 ? 0.09
-        : lvl === 2 ? 0.05
-        : 0.015;
+        : 0.05;
       droneGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.2);
       if (droneOsc) {
-        droneOsc.frequency.setTargetAtTime(crisisActive ? 38 + Math.random() * 14 : (lvl >= 2 ? 42 : 52), audioCtx.currentTime, 0.15);
+        droneOsc.frequency.setTargetAtTime(crisisActive ? 38 + Math.random() * 14 : 42, audioCtx.currentTime, 0.15);
       }
     }
 
