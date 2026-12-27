@@ -1145,13 +1145,13 @@
     function spawnTouchRipple(x, y, isDrag = false) {
       touchRipples.push({
         x, y,
-        r: isDrag ? 5 : 8,
-        maxR: isDrag ? 24 : 42,
-        life: isDrag ? 0.28 : 0.42,
-        maxLife: isDrag ? 0.28 : 0.42,
+        r: isDrag ? 8 : 12,
+        maxR: isDrag ? 30 : 50,
+        life: isDrag ? 0.36 : 0.55,
+        maxLife: isDrag ? 0.36 : 0.55,
         isDrag
       });
-      if (touchRipples.length > 24) touchRipples.shift();
+      if (touchRipples.length > 28) touchRipples.shift();
     }
 
     canvas.addEventListener("pointerdown", (e) => {
@@ -2084,21 +2084,32 @@
           rp.life -= dt;
           const p = Math.min(1, 1 - rp.life / rp.maxLife);
           const curR = rp.r + (rp.maxR - rp.r) * (1 - Math.pow(1 - p, 2));
-          const alpha = Math.max(0, (1 - p) * (rp.isDrag ? 0.42 : 0.62));
+          const alpha = Math.max(0, (1 - p) * (rp.isDrag ? 0.72 : 0.88));
           ctx.save();
           ctx.beginPath();
           ctx.arc(rp.x, rp.y, curR, 0, Math.PI * 2);
           ctx.fillStyle = lvl >= 2
-            ? `rgba(220, 38, 38, ${(alpha * 0.35).toFixed(3)})`
-            : `rgba(255, 224, 240, ${(alpha * 0.48).toFixed(3)})`;
+            ? `rgba(220, 38, 38, ${(alpha * 0.42).toFixed(3)})`
+            : `rgba(232, 138, 184, ${(alpha * 0.38).toFixed(3)})`;
           ctx.fill();
-          ctx.lineWidth = rp.isDrag ? 1.8 : 2.5;
+          ctx.lineWidth = rp.isDrag ? 2.6 : 3.6;
           ctx.strokeStyle = lvl >= 2
-            ? `rgba(248, 113, 113, ${(alpha * 0.85).toFixed(3)})`
-            : `rgba(255, 255, 255, ${(alpha * 0.90).toFixed(3)})`;
+            ? `rgba(248, 113, 113, ${(alpha * 0.95).toFixed(3)})`
+            : `rgba(156, 112, 178, ${(alpha * 0.95).toFixed(3)})`;
           ctx.stroke();
           ctx.restore();
         }
+      }
+      if (isPetting) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(petLastX, petLastY, 16, 0, Math.PI * 2);
+        ctx.fillStyle = lvl >= 2 ? "rgba(220, 38, 38, 0.32)" : "rgba(232, 138, 184, 0.36)";
+        ctx.fill();
+        ctx.lineWidth = 2.8;
+        ctx.strokeStyle = lvl >= 2 ? "rgba(248, 113, 113, 0.90)" : "rgba(156, 112, 178, 0.90)";
+        ctx.stroke();
+        ctx.restore();
       }
       for (const p of particles) {
         p.x += p.vx * dt;
