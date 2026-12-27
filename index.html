@@ -563,39 +563,39 @@
 
   <script>
     const SRC = {
-      body: "./body.png?v=88",
-      body_blush: "./body_blush.png?v=88",
-      full: "./full.png?v=88",
-      hair: "./hair.png?v=88",
-      eyebrows: "./eyebrows.png?v=88",
-      idle: "./idle.png?v=88",
-      happy: "./happy.png?v=88",
-      blush: "./blush.png?v=88",
-      eat_l: "./eat_l.png?v=88",
-      eat_r: "./eat_r.png?v=88",
-      eat_l_eyes: "./eat_l_eyes.png?v=88",
-      eat_r_eyes: "./eat_r_eyes.png?v=88",
-      eat_l_mouth: "./eat_l_mouth.png?v=88",
-      eat_r_mouth: "./eat_r_mouth.png?v=88",
-      sleep: "./sleep.png?v=88",
-      angry: "./angry.png?v=88",
-      angry_eye_l: "./angry_eye_l.png?v=88",
-      angry_eye_r: "./angry_eye_r.png?v=88",
-      angry_mouth: "./angry_mouth.png?v=88",
-      idle_eye_l: "./idle_eye_l.png?v=88",
-      idle_eye_r: "./idle_eye_r.png?v=88",
-      idle_mouth: "./idle_mouth.png?v=88",
-      bg_play: "./bg_play.jpg?v=88",
-      bg_eat: "./bg_eat.jpg?v=88",
-      bg_wash: "./bg_wash.jpg?v=88",
-      bg_sleep: "./bg_sleep.jpg?v=88",
-      cheek_blush: "./cheek_blush.png?v=88",
-      body_full: "./body_full.png?v=88",
-      full_face: "./full_face.png?v=88",
-      sweat: "./sweat.png?v=88",
-      body_blush_noarms: "./body_blush_noarms.png?v=88",
-      arm_l: "./arm_l.png?v=88",
-      arm_r: "./arm_r.png?v=88"
+      body: "./body.png?v=89",
+      body_blush: "./body_blush.png?v=89",
+      full: "./full.png?v=89",
+      hair: "./hair.png?v=89",
+      eyebrows: "./eyebrows.png?v=89",
+      idle: "./idle.png?v=89",
+      happy: "./happy.png?v=89",
+      blush: "./blush.png?v=89",
+      eat_l: "./eat_l.png?v=89",
+      eat_r: "./eat_r.png?v=89",
+      eat_l_eyes: "./eat_l_eyes.png?v=89",
+      eat_r_eyes: "./eat_r_eyes.png?v=89",
+      eat_l_mouth: "./eat_l_mouth.png?v=89",
+      eat_r_mouth: "./eat_r_mouth.png?v=89",
+      sleep: "./sleep.png?v=89",
+      angry: "./angry.png?v=89",
+      angry_eye_l: "./angry_eye_l.png?v=89",
+      angry_eye_r: "./angry_eye_r.png?v=89",
+      angry_mouth: "./angry_mouth.png?v=89",
+      idle_eye_l: "./idle_eye_l.png?v=89",
+      idle_eye_r: "./idle_eye_r.png?v=89",
+      idle_mouth: "./idle_mouth.png?v=89",
+      bg_play: "./bg_play.jpg?v=89",
+      bg_eat: "./bg_eat.jpg?v=89",
+      bg_wash: "./bg_wash.jpg?v=89",
+      bg_sleep: "./bg_sleep.jpg?v=89",
+      cheek_blush: "./cheek_blush.png?v=89",
+      body_full: "./body_full.png?v=89",
+      full_face: "./full_face.png?v=89",
+      sweat: "./sweat.png?v=89",
+      body_blush_noarms: "./body_blush_noarms.png?v=89",
+      arm_l: "./arm_l.png?v=89",
+      arm_r: "./arm_r.png?v=89"
     };
 
     const imgs = {};
@@ -1038,6 +1038,7 @@
     let petSoundCooldown = 0;
     let petMoodTimer = 0;
     let blushTimer = 0;
+    let flapArmsTimer = 0;
     let leafTapCount = 0;
     let leafAngryTimer = 0;
     let hitAngryTimer = 0;
@@ -1408,6 +1409,7 @@
             playStaticBurst(0.26, 0.16);
           } else if (leafTapCount <= 5) {
             blushTimer = 2.6;
+            flapArmsTimer = 2.6;
             leafAngryTimer = 0;
             hitAngryTimer = 0;
             for (let i = 0; i < 4; i++) spawnHeart(256 + (Math.random() - 0.5) * 90, 210 + (Math.random() - 0.5) * 40);
@@ -1845,20 +1847,20 @@
       // iOS Safari 호환: c.filter 없이 원본 파츠를 안정적으로 그림
       const bx = det * ((Math.random() - 0.5) * 14 + Math.sin(t * 4.5) * 10);
       const by = det * ((Math.random() - 0.5) * 12 + Math.cos(t * 3.8) * 8);
-      if (faceKey === "blush" && lvl === 0 && loaded.body_blush_noarms && loaded.arm_l && loaded.arm_r) {
+      if (faceKey === "blush" && lvl === 0 && flapArmsTimer > 0 && loaded.body_blush_noarms && loaded.arm_l && loaded.arm_r) {
         c.drawImage(imgs.body_blush_noarms, bx, by, 512, 512);
-        const flap = Math.sin(t * 24) * 0.44;
-        // Left arm flapping around left shoulder pivot
+        const flap = Math.sin(t * 22) * 0.36;
+        // Left arm flapping cleanly behind torso contour around inner shoulder pivot
         c.save();
-        c.translate(202, 384);
+        c.translate(212, 390);
         c.rotate(flap);
-        c.drawImage(imgs.arm_l, -202, -384, 512, 512);
+        c.drawImage(imgs.arm_l, -212, -390, 512, 512);
         c.restore();
-        // Right arm flapping opposite phase around right shoulder pivot
+        // Right arm flapping opposite phase around inner shoulder pivot
         c.save();
-        c.translate(310, 384);
+        c.translate(300, 390);
         c.rotate(-flap);
-        c.drawImage(imgs.arm_r, -310, -384, 512, 512);
+        c.drawImage(imgs.arm_r, -300, -390, 512, 512);
         c.restore();
       } else {
         const useBody = (faceKey === "blush" && loaded.body_blush) ? imgs.body_blush : imgs.body;
@@ -2046,6 +2048,7 @@
       }
       if (petMoodTimer > 0) petMoodTimer -= dt;
       if (blushTimer > 0) blushTimer -= dt;
+      if (flapArmsTimer > 0) flapArmsTimer -= dt;
       if (leafAngryTimer > 0) leafAngryTimer -= dt;
       if (hitAngryTimer > 0) hitAngryTimer -= dt;
       hitShake *= Math.pow(0.002, dt);
