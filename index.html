@@ -951,27 +951,17 @@
       });
     }
 
+    const washBubbleAudio = new Audio("bubble.mp3?v=120");
+    washBubbleAudio.preload = "auto";
+    washBubbleAudio.volume = 0.85;
+
     function playWashSound() {
-      const ac = ensureAudio();
-      if (!ac) return;
-      const t0 = ac.currentTime;
-      // 뽀글뽀글 거품 방울 8개
-      for (let i = 0; i < 8; i++) {
-        const ts = t0 + i * 0.095 + Math.random() * 0.04;
-        const osc = ac.createOscillator();
-        const g = ac.createGain();
-        osc.type = "sine";
-        const f0 = 320 + Math.random() * 480;
-        osc.frequency.setValueAtTime(f0, ts);
-        osc.frequency.exponentialRampToValueAtTime(f0 * 2.2, ts + 0.075);
-        g.gain.setValueAtTime(0.001, ts);
-        g.gain.linearRampToValueAtTime(0.12, ts + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.001, ts + 0.085);
-        osc.connect(g);
-        g.connect(ac.destination);
-        osc.start(ts);
-        osc.stop(ts + 0.09);
-      }
+      try {
+        washBubbleAudio.currentTime = 0;
+        washBubbleAudio.volume = 0.85;
+        washBubbleAudio.play().catch(() => {});
+      } catch (_) {}
+    }
     }
 
     function playSleepSound() {
