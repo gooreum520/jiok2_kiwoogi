@@ -563,35 +563,36 @@
 
   <script>
     const SRC = {
-      body: "./body.png?v=81",
-      body_blush: "./body_blush.png?v=81",
-      full: "./full.png?v=81",
-      hair: "./hair.png?v=81",
-      eyebrows: "./eyebrows.png?v=81",
-      idle: "./idle.png?v=81",
-      happy: "./happy.png?v=81",
-      blush: "./blush.png?v=81",
-      eat_l: "./eat_l.png?v=81",
-      eat_r: "./eat_r.png?v=81",
-      eat_l_eyes: "./eat_l_eyes.png?v=81",
-      eat_r_eyes: "./eat_r_eyes.png?v=81",
-      eat_l_mouth: "./eat_l_mouth.png?v=81",
-      eat_r_mouth: "./eat_r_mouth.png?v=81",
-      sleep: "./sleep.png?v=81",
-      angry: "./angry.png?v=81",
-      angry_eye_l: "./angry_eye_l.png?v=81",
-      angry_eye_r: "./angry_eye_r.png?v=81",
-      angry_mouth: "./angry_mouth.png?v=81",
-      idle_eye_l: "./idle_eye_l.png?v=81",
-      idle_eye_r: "./idle_eye_r.png?v=81",
-      idle_mouth: "./idle_mouth.png?v=81",
-      bg_play: "./bg_play.jpg?v=81",
-      bg_eat: "./bg_eat.jpg?v=81",
-      bg_wash: "./bg_wash.jpg?v=81",
-      bg_sleep: "./bg_sleep.jpg?v=81",
-      cheek_blush: "./cheek_blush.png?v=81",
-      body_full: "./body_full.png?v=81",
-      full_face: "./full_face.png?v=81"
+      body: "./body.png?v=85",
+      body_blush: "./body_blush.png?v=85",
+      full: "./full.png?v=85",
+      hair: "./hair.png?v=85",
+      eyebrows: "./eyebrows.png?v=85",
+      idle: "./idle.png?v=85",
+      happy: "./happy.png?v=85",
+      blush: "./blush.png?v=85",
+      eat_l: "./eat_l.png?v=85",
+      eat_r: "./eat_r.png?v=85",
+      eat_l_eyes: "./eat_l_eyes.png?v=85",
+      eat_r_eyes: "./eat_r_eyes.png?v=85",
+      eat_l_mouth: "./eat_l_mouth.png?v=85",
+      eat_r_mouth: "./eat_r_mouth.png?v=85",
+      sleep: "./sleep.png?v=85",
+      angry: "./angry.png?v=85",
+      angry_eye_l: "./angry_eye_l.png?v=85",
+      angry_eye_r: "./angry_eye_r.png?v=85",
+      angry_mouth: "./angry_mouth.png?v=85",
+      idle_eye_l: "./idle_eye_l.png?v=85",
+      idle_eye_r: "./idle_eye_r.png?v=85",
+      idle_mouth: "./idle_mouth.png?v=85",
+      bg_play: "./bg_play.jpg?v=85",
+      bg_eat: "./bg_eat.jpg?v=85",
+      bg_wash: "./bg_wash.jpg?v=85",
+      bg_sleep: "./bg_sleep.jpg?v=85",
+      cheek_blush: "./cheek_blush.png?v=85",
+      body_full: "./body_full.png?v=85",
+      full_face: "./full_face.png?v=85",
+      sweat: "./sweat.png?v=85"
     };
 
     const imgs = {};
@@ -1833,10 +1834,13 @@
       // iOS Safari 호환: c.filter 없이 원본 파츠를 안정적으로 그림
       const bx = det * ((Math.random() - 0.5) * 14 + Math.sin(t * 4.5) * 10);
       const by = det * ((Math.random() - 0.5) * 12 + Math.cos(t * 3.8) * 8);
-      const useBody = imgs.body;
+      const useBody = (faceKey === "blush" && loaded.body_blush) ? imgs.body_blush : imgs.body;
       if (loaded.body) c.drawImage(useBody, bx, by, 512, 512);
-      if (lvl === 0 && (faceKey === "happy" || mode === "wash" || faceKey === "blush") && faceKey !== "angry" && loaded.cheek_blush) {
+      if (lvl === 0 && (faceKey === "happy" || mode === "wash") && faceKey !== "blush" && faceKey !== "angry" && loaded.cheek_blush) {
         c.drawImage(imgs.cheek_blush, bx, by, 512, 512);
+      }
+      if (lvl === 0 && faceKey === "blush" && loaded.sweat) {
+        c.drawImage(imgs.sweat, bx, by, 512, 512);
       }
 
       // 2단계 이상: 진짜 언니가 그린 눈·입이 뜯겨 나가 분리!
