@@ -2654,11 +2654,17 @@
         playBreathCycle();
       }
     }, { passive: true });
-    // Restore persistent bad ending across reloads/app restarts
+    // Keep bad ending across reloads/app switches, reset ONLY when opening the game link fresh
     try {
-      if (localStorage.getItem("jiok2_bad_end") === "1") {
+      const nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || null;
+      const navType = nav ? nav.type : "navigate";
+      const isFreshLinkOpen = navType === "navigate" && !window.name;
+      if (isFreshLinkOpen) {
+        localStorage.removeItem("jiok2_bad_end");
+      } else if (localStorage.getItem("jiok2_bad_end") === "1") {
         startBadEnd();
       }
+      window.name = "jiok2_session";
     } catch (_) {}
     syncHUD();
     requestAnimationFrame(loop);
