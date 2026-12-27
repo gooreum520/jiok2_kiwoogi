@@ -2659,10 +2659,6 @@
     updateMetaUI();
     // Resume breathing immediately on any tap when returning from background/reload
     document.addEventListener("pointerdown", () => {
-      if (badEndActive) {
-        ensureAudio();
-        playBreathCycle();
-      }
     }, { passive: true });
     // Keep bad ending across reloads/app switches, reset ONLY when opening the game link fresh
     try {
