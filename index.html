@@ -372,9 +372,10 @@
     .bad-end-canvas {
       position: relative;
       z-index: 2;
-      width: min(38vw, 210px);
-      height: min(38vw, 210px);
+      width: min(44vw, 240px);
+      height: min(44vw, 240px);
       display: block;
+      overflow: visible;
       filter: brightness(0.42) contrast(1.08);
     }
     .bad-end-wall {
@@ -1528,7 +1529,7 @@
     canvas.addEventListener("pointerleave", stopPet);
 
     function updateDrone(lvl) {
-      const shouldPlay = horrorEnabled && (lvl >= 1 || crisisActive);
+      const shouldPlay = !badEndActive && horrorEnabled && (lvl >= 1 || crisisActive);
       if (!shouldPlay) {
         if (droneGain && audioCtx) {
           droneGain.gain.cancelScheduledValues(audioCtx.currentTime);
@@ -1577,6 +1578,7 @@
     }
 
     function playStaticBurst(duration = 0.26, volume = 0.16) {
+      if (badEndActive) return;
       const ac = ensureAudio();
       if (!ac) return;
       try {
@@ -1598,6 +1600,7 @@
     }
 
     function playWhySting() {
+      if (badEndActive) return;
       const ac = ensureAudio();
       if (!ac) return;
       playStaticBurst(0.95, 0.28);
@@ -1676,14 +1679,47 @@
       updateDrone(0);
       if (shell) shell.style.display = "none";
       badEndOverlay.classList.add("active");
-      // Draw completely still (no floating/bobbing) staring straight at the screen
-      const drawStaticStare = () => {
-        badEndCtx.clearRect(0, 0, 512, 512);
-        if (loaded.body) badEndCtx.drawImage(imgs.body, 0, 0, 512, 512);
-        if (loaded.glitch_face) badEndCtx.drawImage(imgs.glitch_face, 0, 0, 512, 512);
-        if (loaded.hair) badEndCtx.drawImage(imgs.hair, 0, 0, 512, 512);
+      // Prepare composite offscreen canvas for eerie stretch & connected head-slide warp
+      const beSrc = document.createElement("canvas");
+      beSrc.width = 512;
+      beSrc.height = 512;
+      const beSrcCtx = beSrc.getContext("2d");
+      if (loaded.body) beSrcCtx.drawImage(imgs.body, 0, 0, 512, 512);
+      if (loaded.glitch_face) beSrcCtx.drawImage(imgs.glitch_face, 0, 0, 512, 512);
+      if (loaded.hair) beSrcCtx.drawImage(imgs.hair, 0, 0, 512, 512);
+
+      // Expand internal drawing buffer so tall stretch & left slide never clip
+      badEndCanvas.width = 768;
+      badEndCanvas.height = 768;
+      const beStart = performance.now();
+      const drawWarpedStare = (now) => {
+        if (!badEndActive) return;
+        const elapsed = (now - beStart) * 0.001;
+        badEndCtx.clearRect(0, 0, 768, 768);
+        const u = Math.max(0, elapsed - 5.0);
+        // Phase 1 (5s+): gradually stretch vertically tall (anchored near feet)
+        const stretchY = 1.0 + Math.min(0.62, u * 0.13);
+        const squashX = 1.0 - Math.min(0.14, u * 0.03);
+        // Phase 2 (7.2s+): smoothly push head leftward while staying connected to torso
+        const slideAmt = Math.min(110, Math.max(0, (u - 2.2) * 20));
+        const baseBottom = 640;
+        const drawH = 512 * stretchY;
+        const drawTop = baseBottom - drawH;
+        const drawW = 512 * squashX;
+        const baseLeft = (768 - drawW) * 0.5 + 30;
+        const stripH = 2;
+        for (let sy = 0; sy < 512; sy += stripH) {
+          // 0 at feet/torso bottom (y >= 420), smoothly curving up to 1.0 at head
+          const tNeck = Math.max(0, Math.min(1, (425 - sy) / 280));
+          const ease = tNeck * tNeck * (3 - 2 * tNeck);
+          const dx = -slideAmt * ease;
+          const dy = drawTop + (sy / 512) * drawH;
+          const dh = (stripH / 512) * drawH + 0.8;
+          badEndCtx.drawImage(beSrc, 0, sy, 512, stripH, baseLeft + dx, dy, drawW, dh);
+        }
+        requestAnimationFrame(drawWarpedStare);
       };
-      drawStaticStare();
+      requestAnimationFrame(drawWarpedStare);
       playBreathCycle();
       if (breathTimer) clearInterval(breathTimer);
       breathTimer = setInterval(playBreathCycle, 2900);
