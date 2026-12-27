@@ -355,6 +355,26 @@
       opacity: 1;
     }
 
+    .bad-end-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #000000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+    }
+    .bad-end-overlay.active {
+      display: flex;
+    }
+    .bad-end-canvas {
+      width: min(76vw, 420px);
+      height: min(76vw, 420px);
+      display: block;
+    }
+
     .scanlines {
       position: fixed;
       inset: 0;
@@ -501,6 +521,10 @@
   <div class="why-overlay" id="why-overlay">
     <canvas class="why-canvas" id="why-canvas"></canvas>
     <button class="why-escape" id="why-escape" onclick="endWhyCrisis()">…돌아갈래</button>
+  </div>
+
+  <div class="bad-end-overlay" id="bad-end-overlay">
+    <canvas class="bad-end-canvas" id="bad-end-canvas" width="512" height="512"></canvas>
   </div>
 
   <div class="shell" id="shell">
@@ -655,6 +679,9 @@
     const whyCanvas = document.getElementById("why-canvas");
     const whyCtx = getP3Ctx(whyCanvas);
     const whyEscape = document.getElementById("why-escape");
+    const badEndOverlay = document.getElementById("bad-end-overlay");
+    const badEndCanvas = document.getElementById("bad-end-canvas");
+    const badEndCtx = getP3Ctx(badEndCanvas);
     const shell = document.getElementById("shell");
 
     const noiseCanvas = document.createElement("canvas");
@@ -1045,6 +1072,8 @@
     let afterHorrorTimer = 0;
     let afterGlitchTimer = 0;
     let nextGlitchCooldown = 0;
+    let escapedWhyOnce = false;
+    let badEndActive = false;
     let leafTapCount = 0;
     let leafAngryTimer = 0;
     let hitAngryTimer = 0;
@@ -1566,8 +1595,40 @@
       return 0;
     }
 
+    function startBadEnd() {
+      if (badEndActive) return;
+      badEndActive = true;
+      crisisActive = false;
+      afterHorrorTimer = 0;
+      afterGlitchTimer = 0;
+      whyOverlay.classList.remove("active");
+      whyEscape.classList.remove("show");
+      updateDrone(0);
+      if (shell) shell.style.display = "none";
+      badEndOverlay.classList.add("active");
+      playStaticBurst(0.28, 0.14);
+      const drawStare = (now) => {
+        if (!badEndActive) return;
+        const bt = now * 0.001;
+        badEndCtx.clearRect(0, 0, 512, 512);
+        const breathe = Math.sin(bt * 1.4) * 3.0;
+        badEndCtx.save();
+        badEndCtx.translate(0, breathe);
+        if (loaded.body) badEndCtx.drawImage(imgs.body, 0, 0, 512, 512);
+        if (loaded.glitch_face) badEndCtx.drawImage(imgs.glitch_face, 0, 0, 512, 512);
+        if (loaded.hair) badEndCtx.drawImage(imgs.hair, 0, 0, 512, 512);
+        badEndCtx.restore();
+        requestAnimationFrame(drawStare);
+      };
+      requestAnimationFrame(drawStare);
+    }
+
     function startWhyCrisis() {
-      if (crisisActive || !horrorEnabled) return;
+      if (badEndActive || crisisActive || !horrorEnabled) return;
+      if (escapedWhyOnce) {
+        startBadEnd();
+        return;
+      }
       crisisActive = true;
       whyEscape.classList.remove("show");
       resizeWhyCanvas();
@@ -1585,6 +1646,7 @@
       whyEscape.classList.remove("show");
       neglect = 50;
       mode = "angry";
+      escapedWhyOnce = true;
       afterHorrorTimer = 18.0;
       afterGlitchTimer = 0;
       nextGlitchCooldown = 1.4 + Math.random() * 1.4;
