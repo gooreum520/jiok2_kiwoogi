@@ -2134,16 +2134,21 @@
           c.drawImage(imgs.hair, bx * 0.85, by * 0.85, 512, 512);
         }
       } else {
-      if (afterGlitchTimer > 0 && loaded.glitch_face) {
-        const gx = (Math.random() - 0.5) * 10;
-        const gy = (Math.random() - 0.5) * 4;
+      if ((afterGlitchTimer > 0 || (escapedWhyOnce && lvl >= 1)) && loaded.glitch_face) {
+        const isFlash = afterGlitchTimer > 0;
+        const gx = isFlash ? (Math.random() - 0.5) * 10 : 0;
+        const gy = isFlash ? (Math.random() - 0.5) * 4 : 0;
+        if (escapedWhyOnce && lvl >= 1) c.filter = "saturate(0.18) contrast(1.42) brightness(0.84)";
         c.drawImage(imgs.glitch_face, bx + gx, by + gy, 512, 512);
+        if (escapedWhyOnce && lvl >= 1) c.filter = "none";
         // Subtle horizontal TV glitch bars
-        for (let i = 0; i < 4; i++) {
-          const barY = Math.random() * 512;
-          const barH = 3 + Math.random() * 8;
-          c.fillStyle = Math.random() < 0.5 ? "rgba(0,0,0,0.28)" : "rgba(255,255,255,0.28)";
-          c.fillRect(0, barY, 512, barH);
+        if (isFlash) {
+          for (let i = 0; i < 4; i++) {
+            const barY = Math.random() * 512;
+            const barH = 3 + Math.random() * 8;
+            c.fillStyle = Math.random() < 0.5 ? "rgba(0,0,0,0.28)" : "rgba(255,255,255,0.28)";
+            c.fillRect(0, barY, 512, barH);
+          }
         }
       } else {
         if (loaded[faceKey]) {
@@ -2339,7 +2344,23 @@
       ctx.clearRect(0, 0, 512, 512);
       if (mode === "eat" || mode === "wash" || mode === "sleep" || mode === "play") lastRoom = mode;
       const bgKey = "bg_" + lastRoom;
-      if (lvl === 2) {
+      const phase2Horror = escapedWhyOnce && lvl >= 1 && !badEndActive;
+      if (!badEndActive) {
+        const wantTitle = phase2Horror ? "또 버렸어" : "지옥이 키우기";
+        if (document.title !== wantTitle) document.title = wantTitle;
+      }
+      if (phase2Horror) {
+        ctx.save();
+        if (loaded[bgKey]) {
+          ctx.filter = "grayscale(0.92) brightness(0.24) contrast(1.38)";
+          ctx.drawImage(imgs[bgKey], 0, 0, 512, 512);
+          ctx.filter = "none";
+        } else {
+          ctx.fillStyle = "#0e0c0f";
+          ctx.fillRect(0, 0, 512, 512);
+        }
+        ctx.restore();
+      } else if (lvl === 2) {
         ctx.fillStyle = "#160708";
         ctx.fillRect(0, 0, 512, 512);
       } else if (loaded[bgKey]) {
@@ -2456,6 +2477,25 @@
       if (mode === "sleep" && lvl === 0) {
         ctx.fillStyle = "rgba(18, 22, 56, 0.22)";
         ctx.fillRect(0, 0, 512, 512);
+      }
+
+      // Phase 2 neglect: cold crimson edge dread + fine scanlines + betrayal lines
+      if (phase2Horror) {
+        ctx.save();
+        const vg = ctx.createRadialGradient(256, 256, 130, 256, 256, 360);
+        vg.addColorStop(0, "rgba(0,0,0,0)");
+        vg.addColorStop(0.65, "rgba(70,0,8,0.22)");
+        vg.addColorStop(1, "rgba(155,0,12,0.58)");
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.fillStyle = "rgba(0,0,0,0.16)";
+        for (let sy = 0; sy < 512; sy += 3) {
+          ctx.fillRect(0, sy, 512, 1);
+        }
+        ctx.restore();
+        if (Math.random() < 0.008) {
+          say(pick(["또?", "아까 안 떠난다며.", "거짓말쟁이.", "이번엔 안 놔줘.", "다 지켜보고 있었어."]), "why");
+        }
       }
 
       if (lvl === 2) {
