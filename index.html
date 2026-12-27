@@ -1646,36 +1646,18 @@
       return 0;
     }
 
+    const breathAudio = new Audio("breath.mp3?v=119");
+    breathAudio.loop = true;
+    breathAudio.preload = "auto";
+    breathAudio.volume = 0.9;
+
     function playBreathCycle() {
       if (!badEndActive) return;
-      ensureAudio();
-      if (!audioCtx || audioCtx.state !== "running") return;
-      const now = audioCtx.currentTime;
-      const makePhase = (start, dur, f0, f1, peak) => {
-        const len = Math.floor(audioCtx.sampleRate * dur);
-        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1);
-        const src = audioCtx.createBufferSource();
-        src.buffer = buf;
-        const bp = audioCtx.createBiquadFilter();
-        bp.type = "bandpass";
-        bp.Q.value = 1.6;
-        bp.frequency.setValueAtTime(f0, start);
-        bp.frequency.exponentialRampToValueAtTime(f1, start + dur);
-        const g = audioCtx.createGain();
-        g.gain.setValueAtTime(0.0001, start);
-        g.gain.linearRampToValueAtTime(peak, start + dur * 0.35);
-        g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-        src.connect(bp);
-        bp.connect(g);
-        g.connect(audioCtx.destination);
-        src.start(start);
-        src.stop(start + dur + 0.05);
-      };
-      // Rough inhale -> pause -> heavy exhale
-      makePhase(now + 0.05, 0.95, 360, 560, 0.14);
-      makePhase(now + 1.18, 1.35, 500, 250, 0.19);
+      try {
+        breathAudio.loop = true;
+        breathAudio.volume = 0.9;
+        breathAudio.play().catch(() => {});
+      } catch (_) {}
     }
 
     function startBadEnd() {
@@ -1762,9 +1744,9 @@
         requestAnimationFrame(drawWarpedStare);
       };
       requestAnimationFrame(drawWarpedStare);
+      if (breathTimer) { clearInterval(breathTimer); breathTimer = null; }
+      try { breathAudio.currentTime = 0; } catch (_) {}
       playBreathCycle();
-      if (breathTimer) clearInterval(breathTimer);
-      breathTimer = setInterval(playBreathCycle, 2900);
       // After 5 seconds, type red 死ね in uniform upright rows filling the whole screen behind Jiok
       if (badEndWall) badEndWall.textContent = "";
       if (shineTimer) clearInterval(shineTimer);
