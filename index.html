@@ -2167,16 +2167,16 @@
       if (lvl < 2) {
         const lift = Math.max(0, -bobY);
         const sFactor = Math.max(0.65, 1 - lift * 0.008);
-        const sAlpha = Math.max(0.10, (lvl === 1 ? 0.20 : 0.26) - lift * 0.003);
+        const sAlpha = Math.max(0.10, (lvl === 1 ? 0.24 : 0.32) - lift * 0.003);
         ctx.save();
         ctx.translate(256 + shakeX * 0.4, 418);
         ctx.scale(sFactor, sFactor * 0.26);
-        const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, 92);
-        grad.addColorStop(0, `rgba(176, 130, 157, ${sAlpha.toFixed(3)})`);
-        grad.addColorStop(1, "rgba(176, 130, 157, 0)");
+        const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, 98);
+        grad.addColorStop(0, `rgba(116, 98, 90, ${sAlpha.toFixed(3)})`);
+        grad.addColorStop(1, "rgba(116, 98, 90, 0)");
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(0, 0, 92, 0, Math.PI * 2);
+        ctx.arc(0, 0, 98, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
