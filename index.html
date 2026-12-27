@@ -628,6 +628,10 @@
     let audioCtx = null;
     let droneOsc = null;
     let droneGain = null;
+    let metalOsc = null;
+    let metalGain = null;
+    let metalFilter = null;
+    let metalCooldown = 0;
 
     let mode = "idle";
     let actionTimer = 0;
@@ -667,7 +671,82 @@
         droneGain.connect(ac.destination);
         droneOsc.start();
       }
+      if (!metalOsc) {
+        metalOsc = ac.createOscillator();
+        metalFilter = ac.createBiquadFilter();
+        metalGain = ac.createGain();
+        metalOsc.type = "sawtooth";
+        metalOsc.frequency.value = 620;
+        metalFilter.type = "bandpass";
+        metalFilter.frequency.value = 1800;
+        metalFilter.Q.value = 14;
+        metalGain.gain.value = 0;
+        metalOsc.connect(metalFilter);
+        metalFilter.connect(metalGain);
+        metalGain.connect(ac.destination);
+        metalOsc.start();
+      }
       return ac;
+    }
+
+    // 기괴한 쇠 긁는 소리 (불협화음 고주파 + 날카로운 밴드패스 노이즈)
+    function playMetalScrape(lvl = 1) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      try {
+        const t0 = ac.currentTime;
+        const dur = lvl >= 3 ? 0.85 : lvl === 2 ? 0.58 : 0.42;
+        const vol = lvl >= 3 ? 0.085 : lvl === 2 ? 0.048 : 0.018;
+
+        // 1) 고주파 쇠 마찰 노이즈
+        const len = Math.floor(ac.sampleRate * dur);
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+
+        const bp = ac.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.Q.value = lvl >= 3 ? 22 : 16;
+        const fStart = lvl >= 3 ? 2450 + Math.random() * 900 : 1450 + Math.random() * 700;
+        const fEnd = fStart * (Math.random() < 0.5 ? 0.58 : 1.48);
+        bp.frequency.setValueAtTime(fStart, t0);
+        bp.frequency.exponentialRampToValueAtTime(Math.max(400, fEnd), t0 + dur);
+
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(vol, t0 + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(ac.destination);
+        src.start(t0);
+
+        // 2) 2단계 이상: 끼이익— 불협화음 금속 배음 2개 맥놀이
+        if (lvl >= 2) {
+          const base = 1850 + Math.random() * 650;
+          [base, base * 1.031].forEach((freq) => {
+            const o = ac.createOscillator();
+            const og = ac.createGain();
+            o.type = "sawtooth";
+            o.frequency.setValueAtTime(freq, t0);
+            o.frequency.exponentialRampToValueAtTime(freq * (lvl >= 3 ? 0.62 : 0.78), t0 + dur);
+            const obp = ac.createBiquadFilter();
+            obp.type = "bandpass";
+            obp.frequency.value = freq;
+            obp.Q.value = 18;
+            og.gain.setValueAtTime(0.0001, t0);
+            og.gain.linearRampToValueAtTime(vol * 0.42, t0 + 0.05);
+            og.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            o.connect(obp);
+            obp.connect(og);
+            og.connect(ac.destination);
+            o.start(t0);
+            o.stop(t0 + dur + 0.02);
+          });
+        }
+      } catch (_) {}
     }
 
     // ---- 귀여운 행동 효과음 (Web Audio API 합성) ----
@@ -1297,22 +1376,51 @@
     canvas.addEventListener("pointerleave", stopPet);
 
     function updateDrone(lvl) {
-      const shouldPlay = horrorEnabled && (lvl >= 2 || crisisActive);
+      const shouldPlay = horrorEnabled && (lvl >= 1 || crisisActive);
       if (!shouldPlay) {
         if (droneGain && audioCtx) {
           droneGain.gain.cancelScheduledValues(audioCtx.currentTime);
           droneGain.gain.setValueAtTime(0, audioCtx.currentTime);
         }
+        if (metalGain && audioCtx) {
+          metalGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          metalGain.gain.setValueAtTime(0, audioCtx.currentTime);
+        }
         return;
       }
       ensureDrone();
       if (!droneGain || !audioCtx) return;
-      const target = crisisActive ? 0.14
-        : lvl === 3 ? 0.09
-        : 0.05;
-      droneGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.2);
+      const nowT = audioCtx.currentTime;
+      const target = crisisActive ? 0.13
+        : lvl >= 3 ? 0.085
+        : lvl === 2 ? 0.042
+        : 0.014;
+      droneGain.gain.setTargetAtTime(target, nowT, 0.25);
       if (droneOsc) {
-        droneOsc.frequency.setTargetAtTime(crisisActive ? 38 + Math.random() * 14 : 42, audioCtx.currentTime, 0.15);
+        droneOsc.frequency.setTargetAtTime(
+          crisisActive ? 36 + Math.random() * 16 : (lvl >= 2 ? 42 : 56),
+          nowT, 0.18
+        );
+      }
+      if (metalGain && metalOsc && metalFilter) {
+        const mTarget = crisisActive ? 0.036
+          : lvl >= 3 ? 0.022
+          : lvl === 2 ? 0.010
+          : 0.0025;
+        metalGain.gain.setTargetAtTime(mTarget, nowT, 0.25);
+        metalOsc.frequency.setTargetAtTime(
+          crisisActive ? 920 + Math.sin(nowT * 5.2) * 280
+            : lvl >= 3 ? 760 + Math.sin(nowT * 2.4) * 140
+            : lvl === 2 ? 580 + Math.sin(nowT * 1.3) * 80
+            : 440 + Math.sin(nowT * 0.7) * 35,
+          nowT, 0.15
+        );
+        metalFilter.frequency.setTargetAtTime(
+          crisisActive ? 2600 + Math.sin(nowT * 6.5) * 600
+            : lvl >= 2 ? 1900 + Math.sin(nowT * 1.9) * 350
+            : 1350,
+          nowT, 0.15
+        );
       }
     }
 
@@ -1842,6 +1950,15 @@
       if (crisisCooldown > 0) crisisCooldown -= dt;
       if (petSoundCooldown > 0) petSoundCooldown -= dt;
       if (rippleCooldown > 0) rippleCooldown -= dt;
+      if (metalCooldown > 0) metalCooldown -= dt;
+      const _curHorrorLvl = getHorrorLevel();
+      if (horrorEnabled && (_curHorrorLvl >= 1 || crisisActive) && metalCooldown <= 0) {
+        const effLvl = crisisActive ? 3 : _curHorrorLvl;
+        playMetalScrape(effLvl);
+        metalCooldown = effLvl >= 3 ? (1.1 + Math.random() * 1.2)
+          : effLvl === 2 ? (2.4 + Math.random() * 2.2)
+          : (5.2 + Math.random() * 3.8);
+      }
       if (petMoodTimer > 0) petMoodTimer -= dt;
       if (blushTimer > 0) blushTimer -= dt;
       if (leafAngryTimer > 0) leafAngryTimer -= dt;
