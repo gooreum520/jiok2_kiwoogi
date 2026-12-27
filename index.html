@@ -635,12 +635,20 @@
       bubbleEl.className = "bubble" + (style ? " " + style : "");
     }
 
+    function getP3Ctx(el) {
+      try {
+        const c = el.getContext("2d", { colorSpace: "display-p3" });
+        if (c) return c;
+      } catch (e) {}
+      return el.getContext("2d");
+    }
+
     const canvas = document.getElementById("game");
-    const ctx = canvas.getContext("2d");
+    const ctx = getP3Ctx(canvas);
 
     const whyOverlay = document.getElementById("why-overlay");
     const whyCanvas = document.getElementById("why-canvas");
-    const whyCtx = whyCanvas.getContext("2d");
+    const whyCtx = getP3Ctx(whyCanvas);
     const whyEscape = document.getElementById("why-escape");
     const shell = document.getElementById("shell");
 
@@ -653,7 +661,7 @@
     const charCanvas = document.createElement("canvas");
     charCanvas.width = 512;
     charCanvas.height = 512;
-    const charCtx = charCanvas.getContext("2d");
+    const charCtx = getP3Ctx(charCanvas);
 
     function updateNoise(alpha = 255) {
       const d = noiseImg.data;
