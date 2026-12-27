@@ -1984,6 +1984,7 @@
         if (loaded[faceKey]) {
           c.drawImage(imgs[faceKey], 0, 0, 512, 512);
         }
+      }
         // 눈썹 → 앞머리 (맨 위에서부터 머리카락 → 눈썹 → 눈 순서!)
         if ((faceKey === "idle" || faceKey === "happy" || faceKey === "sleep" || faceKey === "blush") && loaded.eyebrows) {
           drawPartAtPivot(c, imgs.eyebrows, 256, 215, hairX * 0.75, hairY * 0.65, hairRot * 0.75, 1 + hairSquash * 0.35, 1 - hairSquash * 0.35);
