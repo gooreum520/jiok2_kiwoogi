@@ -596,7 +596,8 @@
       arm_r: "./arm_r.png?v=93",
       body_hit_noarms: "./body_hit_noarms.png?v=93",
       arm_hit_l: "./arm_hit_l.png?v=93",
-      arm_hit_r: "./arm_hit_r.png?v=93"
+      arm_hit_r: "./arm_hit_r.png?v=93",
+      glitch_face: "./glitch_face.png?v=94"
     };
 
     const imgs = {};
@@ -1041,6 +1042,9 @@
     let blushTimer = 0;
     let flapArmsTimer = 0;
     let hitFlapTimer = 0;
+    let afterHorrorTimer = 0;
+    let afterGlitchTimer = 0;
+    let nextGlitchCooldown = 0;
     let leafTapCount = 0;
     let leafAngryTimer = 0;
     let hitAngryTimer = 0;
@@ -1581,6 +1585,9 @@
       whyEscape.classList.remove("show");
       neglect = 50;
       mode = "angry";
+      afterHorrorTimer = 18.0;
+      afterGlitchTimer = 0;
+      nextGlitchCooldown = 1.4 + Math.random() * 1.4;
       say("…….", "silent");
       syncHUD();
     }
@@ -1591,6 +1598,8 @@
       if (!horrorEnabled) {
         neglect = 0;
         crisisActive = false;
+        afterHorrorTimer = 0;
+        afterGlitchTimer = 0;
         whyOverlay.classList.remove("active");
         whyEscape.classList.remove("show");
         updateDrone(0);
@@ -1960,6 +1969,18 @@
           c.drawImage(imgs.hair, bx * 0.85, by * 0.85, 512, 512);
         }
       } else {
+      if (afterGlitchTimer > 0 && loaded.glitch_face) {
+        const gx = (Math.random() - 0.5) * 10;
+        const gy = (Math.random() - 0.5) * 4;
+        c.drawImage(imgs.glitch_face, bx + gx, by + gy, 512, 512);
+        // Subtle horizontal TV glitch bars
+        for (let i = 0; i < 4; i++) {
+          const barY = Math.random() * 512;
+          const barH = 3 + Math.random() * 8;
+          c.fillStyle = Math.random() < 0.5 ? "rgba(0,0,0,0.28)" : "rgba(255,255,255,0.28)";
+          c.fillRect(0, barY, 512, barH);
+        }
+      } else {
         if (loaded[faceKey]) {
           c.drawImage(imgs[faceKey], 0, 0, 512, 512);
         }
@@ -2073,6 +2094,21 @@
       if (blushTimer > 0) blushTimer -= dt;
       if (flapArmsTimer > 0) flapArmsTimer -= dt;
       if (hitFlapTimer > 0) hitFlapTimer -= dt;
+      if (afterHorrorTimer > 0) {
+        afterHorrorTimer -= dt;
+        if (afterGlitchTimer > 0) {
+          afterGlitchTimer -= dt;
+        } else {
+          nextGlitchCooldown -= dt;
+          if (nextGlitchCooldown <= 0 && !crisisActive && horrorEnabled) {
+            afterGlitchTimer = 0.18 + Math.random() * 0.18;
+            nextGlitchCooldown = 2.0 + Math.random() * 3.0;
+            playStaticBurst(afterGlitchTimer, 0.14);
+          }
+        }
+      } else {
+        afterGlitchTimer = 0;
+      }
       if (leafAngryTimer > 0) leafAngryTimer -= dt;
       if (hitAngryTimer > 0) hitAngryTimer -= dt;
       hitShake *= Math.pow(0.002, dt);
