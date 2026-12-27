@@ -2086,8 +2086,8 @@
         c.drawImage(imgs.cheek_blush, bx, by, 512, 512);
       }
 
-      // 2단계 이상: 진짜 언니가 그린 눈·입이 뜯겨 나가 분리!
-      if (det > 0.08 && loaded.angry_eye_l && loaded.angry_eye_r && loaded.angry_mouth) {
+      // 2단계 이상: 진짜 언니가 그린 눈·입이 뜯겨 나가 분리! (2회차 방치땐 아래 drawArchWarp로 대체)
+      if (!escapedWhyOnce && det > 0.08 && loaded.angry_eye_l && loaded.angry_eye_r && loaded.angry_mouth) {
         const useIdleEyes = det < 0.45 && Math.sin(t * 2.1) > 0.3;
         const eyeL = useIdleEyes && loaded.idle_eye_l ? imgs.idle_eye_l : imgs.angry_eye_l;
         const eyeR = useIdleEyes && loaded.idle_eye_r ? imgs.idle_eye_r : imgs.angry_eye_r;
