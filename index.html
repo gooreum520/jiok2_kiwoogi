@@ -1147,7 +1147,6 @@
       { id: "allmight", name: "비밀 단어: 올마이트", hint: "동경하는 히어로의 이름" },
       { id: "leaf6", name: "나뭇잎 6번 만지기", hint: "5번까진 참아 줄지도?" },
       { id: "overfed", name: "배 꽉 참 (그만.)", hint: "밥을 계속 먹이면…" },
-      { id: "bubble", name: "거품 팡 터뜨리기", hint: "씻길 때 떠다니는 걸 눌러 봐" },
       { id: "stare", name: "10초 멍때리기", hint: "아무것도 안 하고 지켜보기" },
       { id: "latenight", name: "새벽 2~4시 접속", hint: "아주 늦은 밤에 찾아오기" },
       { id: "badend", name: "배드엔딩: 死ね", hint: "돌아간 뒤에도 또 버려두면…" }
@@ -1407,7 +1406,6 @@
           bubblePopped = true;
           playBubblePopSound();
           stats.happy = clamp(stats.happy + 1);
-          unlockEgg("bubble");
           addAffection(1);
           for (let j = 0; j < 4; j++) {
             const ang = Math.random() * Math.PI * 2;
