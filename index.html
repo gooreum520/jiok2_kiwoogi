@@ -383,15 +383,16 @@
       z-index: 1;
       overflow: hidden;
       pointer-events: none;
-    }
-    .bad-end-shine {
-      position: absolute;
+      padding: 6px 8px;
       font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
       font-weight: 900;
-      color: #c91414;
-      line-height: 1;
-      white-space: nowrap;
-      text-shadow: 0 0 14px rgba(201, 20, 20, 0.55);
+      font-size: 24px;
+      line-height: 1.3;
+      letter-spacing: 2px;
+      color: #cc1414;
+      word-break: break-all;
+      white-space: normal;
+      text-align: left;
       user-select: none;
     }
 
@@ -1686,35 +1687,22 @@
       playBreathCycle();
       if (breathTimer) clearInterval(breathTimer);
       breathTimer = setInterval(playBreathCycle, 2900);
-      // After 5 seconds of silent staring + heavy breathing, flood behind Jiok with red 死ね
-      if (badEndWall) badEndWall.innerHTML = "";
+      // After 5 seconds, type red 死ね in uniform upright rows filling the whole screen behind Jiok
+      if (badEndWall) badEndWall.textContent = "";
       if (shineTimer) clearInterval(shineTimer);
       setTimeout(() => {
         if (!badEndActive || !badEndWall) return;
-        let count = 0;
-        const spawnShine = () => {
-          if (!badEndActive || count >= 140) {
+        const unit = "死ね";
+        const maxChars = Math.ceil((window.innerWidth / 25) * (window.innerHeight / 31)) + 40;
+        let idx = 0;
+        shineTimer = setInterval(() => {
+          if (!badEndActive || idx >= maxChars) {
             if (shineTimer) { clearInterval(shineTimer); shineTimer = null; }
             return;
           }
-          const el = document.createElement("span");
-          el.className = "bad-end-shine";
-          el.textContent = "死ね";
-          const sz = 20 + Math.random() * 44;
-          el.style.fontSize = sz.toFixed(0) + "px";
-          el.style.left = (Math.random() * 98 - 6).toFixed(1) + "%";
-          el.style.top = (Math.random() * 98 - 4).toFixed(1) + "%";
-          el.style.transform = `rotate(${((Math.random() - 0.5) * 28).toFixed(1)}deg)`;
-          el.style.opacity = (0.55 + Math.random() * 0.45).toFixed(2);
-          el.style.color = Math.random() < 0.35 ? "#ff1f1f" : "#b81212";
-          badEndWall.appendChild(el);
-          count++;
-        };
-        for (let i = 0; i < 6; i++) spawnShine();
-        shineTimer = setInterval(() => {
-          spawnShine();
-          if (Math.random() < 0.6) spawnShine();
-        }, 90);
+          badEndWall.textContent += unit[idx % 2];
+          idx++;
+        }, 32);
       }, 5000);
     }
 
