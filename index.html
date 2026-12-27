@@ -1150,7 +1150,10 @@
       { id: "overfed", name: "배 꽉 참 (그만.)", hint: "밥을 계속 먹이면…" },
       { id: "bubble", name: "거품 팡 터뜨리기", hint: "씻길 때 떠다니는 걸 눌러 봐" },
       { id: "stare", name: "10초 멍때리기", hint: "아무것도 안 하고 지켜보기" },
-      { id: "latenight", name: "새벽 2~4시 접속", hint: "아주 늦은 밤에 찾아오기" }
+      { id: "latenight", name: "새벽 2~4시 접속", hint: "아주 늦은 밤에 찾아오기" },
+      { id: "lv5hit", name: "하지마! (Lv.5 때리기)", hint: "친해졌을 때 몸을 톡 때리면…" },
+      { id: "afterhorror", name: "지지직… 탈출 후 잔상", hint: "공포에서 돌아온 직후 지켜보기" },
+      { id: "badend", name: "배드엔딩: 死ね", hint: "돌아간 뒤에도 또 버려두면…" }
     ];
     let foundEggs = {};
     try { foundEggs = JSON.parse(localStorage.getItem("jiok2_eggs_v1") || "{}"); } catch (_) {}
@@ -1523,6 +1526,7 @@
             flapArmsTimer = 2.4;
             hitShake = 0.6;
             playSlapSound();
+            unlockEgg("lv5hit");
             say("하지마!");
           } else {
             blushTimer = 0;
@@ -1683,6 +1687,7 @@
     function startBadEnd() {
       if (badEndActive) return;
       badEndActive = true;
+      unlockEgg("badend");
       try { localStorage.setItem("jiok2_bad_end", "1"); } catch (_) {}
       crisisActive = false;
       afterHorrorTimer = 0;
@@ -2328,6 +2333,7 @@
           if (nextGlitchCooldown <= 0 && !crisisActive && horrorEnabled) {
             afterGlitchTimer = 0.18 + Math.random() * 0.18;
             nextGlitchCooldown = 2.0 + Math.random() * 3.0;
+            unlockEgg("afterhorror");
             playStaticBurst(afterGlitchTimer, 0.14);
           }
         }
