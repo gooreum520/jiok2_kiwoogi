@@ -370,12 +370,13 @@
       display: flex;
     }
     .bad-end-canvas {
-      position: relative;
+      position: fixed;
+      inset: 0;
       z-index: 2;
-      width: min(44vw, 240px);
-      height: min(44vw, 240px);
+      width: 100vw;
+      height: 100vh;
       display: block;
-      overflow: visible;
+      pointer-events: none;
       filter: brightness(0.42) contrast(1.08);
     }
     .bad-end-wall {
@@ -1688,15 +1689,23 @@
       if (loaded.glitch_face) beSrcCtx.drawImage(imgs.glitch_face, 0, 0, 512, 512);
       if (loaded.hair) beSrcCtx.drawImage(imgs.hair, 0, 0, 512, 512);
 
-      // Expand internal drawing buffer so tall stretch & left slide never clip
-      badEndCanvas.width = 768;
-      badEndCanvas.height = 768;
+      // Full-viewport unbounded canvas so stretch & head-slide break past any frame
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const resizeBadEnd = () => {
+        badEndCanvas.width = Math.round(window.innerWidth * dpr);
+        badEndCanvas.height = Math.round(window.innerHeight * dpr);
+      };
+      resizeBadEnd();
+      window.addEventListener("resize", resizeBadEnd);
       const beStart = performance.now();
       let titlePhase = 0;
       const drawWarpedStare = (now) => {
         if (!badEndActive) return;
         const elapsed = (now - beStart) * 0.001;
-        badEndCtx.clearRect(0, 0, 768, 768);
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        badEndCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        badEndCtx.clearRect(0, 0, vw, vh);
         const u = Math.max(0, elapsed - 5.0);
         // 3) Gradually hijack browser tab title in Japanese
         if (elapsed >= 10.5 && titlePhase < 2) {
@@ -1714,24 +1723,29 @@
           const con = 1.08 + redP * 0.88;
           badEndCanvas.style.filter = `sepia(${redP.toFixed(3)}) hue-rotate(-54deg) saturate(${sat.toFixed(2)}) brightness(${bri.toFixed(3)}) contrast(${con.toFixed(2)}) drop-shadow(0 0 ${Math.round(redP * 28)}px rgba(255,0,20,${(redP * 0.75).toFixed(2)}))`;
         }
-        // Phase 1 (5s+): gradually stretch vertically tall (anchored near feet)
-        const stretchY = 1.0 + Math.min(0.62, u * 0.13);
-        const squashX = 1.0 - Math.min(0.14, u * 0.03);
-        // Phase 2 (7.2s+): smoothly push head leftward while staying connected to torso
-        const slideAmt = Math.min(110, Math.max(0, (u - 2.2) * 20));
-        const baseBottom = 640;
-        const drawH = 512 * stretchY;
+        // Base size matches previous small silhouette (min(44vw, 240px) * 0.67 ≈ 160..210px)
+        const baseSize = Math.min(vw * 0.44, 240);
+        // Phase 1 (5s+): stretch vertically WITHOUT frame limit (up to 3.4x viewport height!)
+        const stretchY = 1.0 + Math.pow(u * 0.28, 1.15);
+        const squashX = Math.max(0.58, 1.0 - u * 0.032);
+        // Phase 2 (6.8s+): head pushes left & eerily writhes back and forth while connected to torso
+        const slideProgress = Math.max(0, u - 1.8);
+        const slideBase = -Math.min(vw * 0.42, slideProgress * 32);
+        const writhe = slideProgress > 0 ? Math.sin(elapsed * 2.1) * Math.min(vw * 0.14, slideProgress * 12) + Math.sin(elapsed * 6.3) * 4 : 0;
+        const shiftMax = slideBase + writhe;
+
+        const baseBottom = vh * 0.5 + baseSize * 0.46;
+        const drawH = baseSize * Math.min(stretchY, (vh * 2.4) / baseSize);
         const drawTop = baseBottom - drawH;
-        const drawW = 512 * squashX;
-        const baseLeft = (768 - drawW) * 0.5 + 30;
+        const drawW = baseSize * squashX;
+        const baseLeft = (vw - drawW) * 0.5;
         const stripH = 2;
         for (let sy = 0; sy < 512; sy += stripH) {
-          // 0 at feet/torso bottom (y >= 420), smoothly curving up to 1.0 at head
-          const tNeck = Math.max(0, Math.min(1, (425 - sy) / 280));
+          const tNeck = Math.max(0, Math.min(1, (430 - sy) / 290));
           const ease = tNeck * tNeck * (3 - 2 * tNeck);
-          const dx = -slideAmt * ease;
+          const dx = shiftMax * ease;
           const dy = drawTop + (sy / 512) * drawH;
-          const dh = (stripH / 512) * drawH + 0.8;
+          const dh = (stripH / 512) * drawH + 0.9;
           badEndCtx.drawImage(beSrc, 0, sy, 512, stripH, baseLeft + dx, dy, drawW, dh);
         }
         requestAnimationFrame(drawWarpedStare);
