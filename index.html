@@ -5,15 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>지옥이 키우기</title>
   <style>
+    @font-face {
+      font-family: 'Paperlogy';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Paperlogy';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2');
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Paperlogy';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');
+      font-weight: 600;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Paperlogy';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Paperlogy';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');
+      font-weight: 800;
+      font-display: swap;
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: linear-gradient(160deg, #fff6f0 0%, #ffece2 50%, #fde8e1 100%);
-      color: #6b4c43;
-      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(155deg, #fff5f9 0%, #f9edf6 52%, #f1e9f8 100%);
+      color: #6f567a;
+      font-family: 'Paperlogy', system-ui, -apple-system, sans-serif;
       padding: 16px;
       overflow-x: hidden;
       transition: background 0.6s ease, color 0.6s ease;
@@ -27,11 +57,11 @@
       z-index: 2;
       width: 100%;
       max-width: 410px;
-      background: #fffaf6;
-      border: 3px solid #f2c2b2;
-      border-radius: 28px;
+      background: #fffcff;
+      border: 3px solid #e6cde1;
+      border-radius: 30px;
       padding: 18px;
-      box-shadow: 0 20px 50px rgba(217, 130, 108, 0.2);
+      box-shadow: 0 20px 50px rgba(172, 124, 168, 0.22);
       transition: background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
     }
     body.dread-1 .shell { background: #1f1a19; border-color: #4b3a3a; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
@@ -46,8 +76,9 @@
     }
     .title {
       font-weight: 800;
-      font-size: 17px;
-      color: #c86452;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: #8a649c;
       transition: color 0.5s ease;
     }
     body.dread-1 .title { color: #d6c5c5; }
@@ -55,11 +86,11 @@
     .badge {
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: #fcebe4;
-      border: 1.5px solid #f2c2b2;
-      color: #b45a4a;
+      background: #f9ecf5;
+      border: 1.5px solid #e6cde1;
+      color: #8d689d;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
     body.dread-1 .badge, body.dread-2 .badge, body.dread-3 .badge {
@@ -70,9 +101,10 @@
     .screen-wrap {
       position: relative;
       background: #ffffff;
-      border-radius: 18px;
+      border-radius: 22px;
       overflow: hidden;
-      border: 3px solid #f2c2b2;
+      border: 3px solid #e6cde1;
+      box-shadow: inset 0 2px 8px rgba(172, 124, 168, 0.08);
       transition: border-color 0.5s, background 0.5s;
     }
     body.dread-1 .screen-wrap { border-color: #44403c; background: #cfc8be; }
@@ -96,15 +128,16 @@
       min-width: 72px;
       max-width: 84%;
       background: #ffffff;
-      color: #4a3f3a;
-      border: 2.5px solid #6b5b55;
+      color: #6f567a;
+      border: 2.5px solid #b392c2;
       padding: 9px 16px;
       border-radius: 22px;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.38;
+      font-family: 'Paperlogy', system-ui, sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
       text-align: center;
-      box-shadow: 0 3px 0 rgba(107, 91, 85, 0.22);
+      box-shadow: 0 3px 0 rgba(156, 124, 174, 0.28);
       pointer-events: none;
       z-index: 3;
       transition: background 0.25s, color 0.25s, border-color 0.25s, letter-spacing 0.25s;
@@ -117,7 +150,7 @@
       transform: translateX(-50%);
       border-width: 11px 9px 0 9px;
       border-style: solid;
-      border-color: #6b5b55 transparent transparent transparent;
+      border-color: #b392c2 transparent transparent transparent;
     }
     .bubble::after {
       content: "";
@@ -158,11 +191,11 @@
       font-size: 12px;
     }
     .stat {
-      background: #fffdfb;
-      border: 1.5px solid #f5d4c8;
-      padding: 7px 9px;
-      border-radius: 12px;
-      color: #7c4d42;
+      background: #fff9fd;
+      border: 1.5px solid #ebd3e6;
+      padding: 8px 10px;
+      border-radius: 14px;
+      color: #7d5b8c;
       font-weight: 700;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
@@ -172,21 +205,22 @@
       color: #e5e5e5;
     }
     .bar {
-      height: 7px;
-      background: #f9e4dc;
+      height: 8px;
+      background: #f5e6f2;
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 4px;
+      margin-top: 5px;
       transition: background 0.5s;
     }
     body.dread-1 .bar, body.dread-2 .bar, body.dread-3 .bar { background: #44403c; }
     .bar > i {
       display: block;
       height: 100%;
-      background: linear-gradient(90deg, #f4b29f, #ea8a72);
+      background: linear-gradient(90deg, #f3b8d6, #c49cd4);
+      border-radius: 999px;
       transition: width .25s;
     }
-    .bar.neglect > i { background: linear-gradient(90deg, #e07a6d, #b83b36); }
+    .bar.neglect > i { background: linear-gradient(90deg, #e48aa8, #b84a6b); }
     .actions {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -200,16 +234,18 @@
     }
     .chat-box input {
       flex: 1;
-      border: 1.5px solid #f2c2b2;
-      background: #fffdfb;
-      color: #6b443b;
-      border-radius: 12px;
-      padding: 9px 10px;
-      font-size: 12px;
+      border: 2px solid #e6cde1;
+      background: #fffafd;
+      color: #6f567a;
+      font-family: 'Paperlogy', system-ui, sans-serif;
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
       outline: none;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
-    .chat-box input::placeholder { color: #d99b8c; }
+    .chat-box input::placeholder { color: #c7a9c6; }
     body.dread-1 .chat-box input, body.dread-2 .chat-box input, body.dread-3 .chat-box input {
       border-color: #57534e;
       background: #1c1917;
@@ -217,24 +253,29 @@
     }
     body.dread-1 .chat-box input::placeholder, body.dread-2 .chat-box input::placeholder, body.dread-3 .chat-box input::placeholder { color: #71717a; }
     button {
-      border: 1.5px solid #f2c2b2;
-      border-radius: 12px;
+      border: 2px solid #e6cde1;
+      border-radius: 14px;
       padding: 10px 6px;
-      font-weight: 800;
+      font-family: 'Paperlogy', system-ui, sans-serif;
+      font-weight: 700;
+      font-size: 12.5px;
+      text-align: center;
       cursor: pointer;
-      background: #fcebe4;
-      color: #9e4f41;
-      transition: background 0.3s, border-color 0.3s, color 0.3s;
+      background: #fff6fc;
+      color: #7d5b8c;
+      box-shadow: 0 3px 0 #e6cde1;
+      transition: background 0.25s, border-color 0.25s, color 0.25s, transform 0.1s, box-shadow 0.1s;
+    }
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #e6cde1;
     }
     body.dread-1 button, body.dread-2 button, body.dread-3 button {
       border-color: #44403c;
       background: #27272a;
       color: #e4e4e7;
+      box-shadow: 0 3px 0 #18181b;
     }
-      font-size: 12px;
-      text-align: center;
-    }
-    button:active { transform: translateY(1px); }
     .sub-row {
       display: flex;
       justify-content: space-between;
@@ -336,11 +377,11 @@
       align-items: center;
       gap: 6px;
       font-size: 11px;
-      font-weight: 800;
-      color: #9e4f41;
-      background: #fcebe4;
-      border: 1.5px solid #f2c2b2;
-      padding: 4px 10px;
+      font-weight: 700;
+      color: #8a649c;
+      background: #f9ecf5;
+      border: 1.5px solid #e6cde1;
+      padding: 5px 11px;
       border-radius: 999px;
       flex: 1;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
