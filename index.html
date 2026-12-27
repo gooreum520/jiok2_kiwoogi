@@ -563,33 +563,33 @@
 
   <script>
     const SRC = {
-      body: "./body.png?v=63",
-      body_blush: "./body_blush.png?v=63",
-      full: "./full.png?v=63",
-      hair: "./hair.png?v=63",
-      eyebrows: "./eyebrows.png?v=63",
-      idle: "./idle.png?v=63",
-      happy: "./happy.png?v=63",
-      blush: "./blush.png?v=63",
-      eat_l: "./eat_l.png?v=63",
-      eat_r: "./eat_r.png?v=63",
-      eat_l_eyes: "./eat_l_eyes.png?v=63",
-      eat_r_eyes: "./eat_r_eyes.png?v=63",
-      eat_l_mouth: "./eat_l_mouth.png?v=63",
-      eat_r_mouth: "./eat_r_mouth.png?v=63",
-      sleep: "./sleep.png?v=63",
-      angry: "./angry.png?v=63",
-      angry_eye_l: "./angry_eye_l.png?v=63",
-      angry_eye_r: "./angry_eye_r.png?v=63",
-      angry_mouth: "./angry_mouth.png?v=63",
-      idle_eye_l: "./idle_eye_l.png?v=63",
-      idle_eye_r: "./idle_eye_r.png?v=63",
-      idle_mouth: "./idle_mouth.png?v=63",
-      bg_play: "./bg_play.jpg?v=63",
-      bg_eat: "./bg_eat.jpg?v=63",
-      bg_wash: "./bg_wash.jpg?v=63",
-      bg_sleep: "./bg_sleep.jpg?v=63",
-      cheek_blush: "./cheek_blush.png?v=63"
+      body: "./body.png?v=64",
+      body_blush: "./body_blush.png?v=64",
+      full: "./full.png?v=64",
+      hair: "./hair.png?v=64",
+      eyebrows: "./eyebrows.png?v=64",
+      idle: "./idle.png?v=64",
+      happy: "./happy.png?v=64",
+      blush: "./blush.png?v=64",
+      eat_l: "./eat_l.png?v=64",
+      eat_r: "./eat_r.png?v=64",
+      eat_l_eyes: "./eat_l_eyes.png?v=64",
+      eat_r_eyes: "./eat_r_eyes.png?v=64",
+      eat_l_mouth: "./eat_l_mouth.png?v=64",
+      eat_r_mouth: "./eat_r_mouth.png?v=64",
+      sleep: "./sleep.png?v=64",
+      angry: "./angry.png?v=64",
+      angry_eye_l: "./angry_eye_l.png?v=64",
+      angry_eye_r: "./angry_eye_r.png?v=64",
+      angry_mouth: "./angry_mouth.png?v=64",
+      idle_eye_l: "./idle_eye_l.png?v=64",
+      idle_eye_r: "./idle_eye_r.png?v=64",
+      idle_mouth: "./idle_mouth.png?v=64",
+      bg_play: "./bg_play.jpg?v=64",
+      bg_eat: "./bg_eat.jpg?v=64",
+      bg_wash: "./bg_wash.jpg?v=64",
+      bg_sleep: "./bg_sleep.jpg?v=64",
+      cheek_blush: "./cheek_blush.png?v=64"
     };
 
     const imgs = {};
@@ -2180,8 +2180,8 @@
         ctx.translate(256 + shakeX * 0.4, 418);
         ctx.scale(sFactor, sFactor * 0.26);
         const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, 92);
-        grad.addColorStop(0, `rgba(156, 132, 179, ${sAlpha.toFixed(3)})`);
-        grad.addColorStop(1, "rgba(156, 132, 179, 0)");
+        grad.addColorStop(0, `rgba(176, 130, 157, ${sAlpha.toFixed(3)})`);
+        grad.addColorStop(1, "rgba(176, 130, 157, 0)");
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(0, 0, 92, 0, Math.PI * 2);
