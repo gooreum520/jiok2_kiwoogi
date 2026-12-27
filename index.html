@@ -1638,7 +1638,7 @@
       const by = det * ((Math.random() - 0.5) * 12 + Math.cos(t * 3.8) * 8);
       const useBody = (faceKey === "blush" && loaded.body_blush) ? imgs.body_blush : imgs.body;
       if (loaded.body) c.drawImage(useBody, bx, by, 512, 512);
-      if (lvl === 0 && faceKey !== "blush" && faceKey !== "angry" && loaded.cheek_blush) {
+      if (lvl === 0 && (faceKey === "happy" || mode === "wash") && faceKey !== "blush" && faceKey !== "angry" && loaded.cheek_blush) {
         c.drawImage(imgs.cheek_blush, bx, by, 512, 512);
       }
 
@@ -1941,7 +1941,6 @@
       // 밥 먹기: 볼따구 표시 없이 좌우 눈밑 올라감(eat_l_eyes / eat_r_eyes) + 입 파츠만 분리해서 오물오물!
       if (mode === "eat" && lvl === 0 && loaded.body && fullTimer <= 0) {
         charCtx.drawImage(imgs.body, 0, 0, 512, 512);
-        if (loaded.cheek_blush) charCtx.drawImage(imgs.cheek_blush, 0, 0, 512, 512);
         const side = chewPhase > 0 ? "l" : "r";
         const eyesKey = `eat_${side}_eyes`;
         const mouthKey = `eat_${side}_mouth`;
