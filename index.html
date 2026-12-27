@@ -1139,9 +1139,25 @@
       });
     }
 
+    let touchRipples = [];
+    let rippleCooldown = 0;
+
+    function spawnTouchRipple(x, y, isDrag = false) {
+      touchRipples.push({
+        x, y,
+        r: isDrag ? 5 : 8,
+        maxR: isDrag ? 24 : 42,
+        life: isDrag ? 0.28 : 0.42,
+        maxLife: isDrag ? 0.28 : 0.42,
+        isDrag
+      });
+      if (touchRipples.length > 24) touchRipples.shift();
+    }
+
     canvas.addEventListener("pointerdown", (e) => {
       ensureAudio();
       const pt = getCanvasPt(e);
+      spawnTouchRipple(pt.x, pt.y, false);
       idleWatchTimer = 0;
       bubblePopped = false;
       // 씻길 때 떠다니는 거품 터뜨리기 이스터에그!
@@ -1180,6 +1196,10 @@
     canvas.addEventListener("pointermove", (e) => {
       if (!isPetting) return;
       const pt = getCanvasPt(e);
+      if (rippleCooldown <= 0) {
+        spawnTouchRipple(pt.x, pt.y, true);
+        rippleCooldown = 0.045;
+      }
       const dx = pt.x - petLastX;
       const dy = pt.y - petLastY;
       petLastX = pt.x;
@@ -1808,6 +1828,7 @@
 
       if (crisisCooldown > 0) crisisCooldown -= dt;
       if (petSoundCooldown > 0) petSoundCooldown -= dt;
+      if (rippleCooldown > 0) rippleCooldown -= dt;
       if (petMoodTimer > 0) petMoodTimer -= dt;
       if (blushTimer > 0) blushTimer -= dt;
       if (leafAngryTimer > 0) leafAngryTimer -= dt;
@@ -2057,6 +2078,28 @@
       }
 
       particles = particles.filter(p => p.life > 0);
+      if (touchRipples.length > 0) {
+        touchRipples = touchRipples.filter(rp => rp.life > 0);
+        for (const rp of touchRipples) {
+          rp.life -= dt;
+          const p = Math.min(1, 1 - rp.life / rp.maxLife);
+          const curR = rp.r + (rp.maxR - rp.r) * (1 - Math.pow(1 - p, 2));
+          const alpha = Math.max(0, (1 - p) * (rp.isDrag ? 0.42 : 0.62));
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, curR, 0, Math.PI * 2);
+          ctx.fillStyle = lvl >= 2
+            ? `rgba(220, 38, 38, ${(alpha * 0.35).toFixed(3)})`
+            : `rgba(255, 224, 240, ${(alpha * 0.48).toFixed(3)})`;
+          ctx.fill();
+          ctx.lineWidth = rp.isDrag ? 1.8 : 2.5;
+          ctx.strokeStyle = lvl >= 2
+            ? `rgba(248, 113, 113, ${(alpha * 0.85).toFixed(3)})`
+            : `rgba(255, 255, 255, ${(alpha * 0.90).toFixed(3)})`;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
       for (const p of particles) {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
