@@ -531,10 +531,10 @@
       idle_eye_l: "./idle_eye_l.png?v=14",
       idle_eye_r: "./idle_eye_r.png?v=14",
       idle_mouth: "./idle_mouth.png?v=14",
-      bg_play: "./bg_play.jpg?v=31",
-      bg_eat: "./bg_eat.jpg?v=31",
-      bg_wash: "./bg_wash.jpg?v=31",
-      bg_sleep: "./bg_sleep.jpg?v=31"
+      bg_play: "./bg_play.jpg?v=32",
+      bg_eat: "./bg_eat.jpg?v=32",
+      bg_wash: "./bg_wash.jpg?v=32",
+      bg_sleep: "./bg_sleep.jpg?v=32"
     };
 
     const imgs = {};
@@ -1880,6 +1880,9 @@
         if (lvl === 1) {
           ctx.fillStyle = "rgba(42, 34, 34, 0.45)";
           ctx.fillRect(0, 0, 512, 512);
+        } else if (mode === "sleep" && lvl === 0) {
+          ctx.fillStyle = "rgba(18, 22, 56, 0.34)";
+          ctx.fillRect(0, 0, 512, 512);
         }
       } else {
         ctx.fillStyle = mode === "sleep" && lvl === 0
@@ -1986,6 +1989,11 @@
       }
 
       ctx.drawImage(charCanvas, 0, 0);
+
+      if (mode === "sleep" && lvl === 0) {
+        ctx.fillStyle = "rgba(18, 22, 56, 0.22)";
+        ctx.fillRect(0, 0, 512, 512);
+      }
 
       if (lvl === 2) {
         const sliceCount = 3 + ((Math.random() * 5) | 0);
