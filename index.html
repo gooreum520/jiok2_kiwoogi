@@ -41,8 +41,8 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: linear-gradient(155deg, #fff6fa 0%, #ffeaf2 52%, #ffe2ee 100%);
-      color: #8f4e68;
+      background: linear-gradient(155deg, #fffafc 0%, #fff1f6 52%, #ffebf3 100%);
+      color: #a8768c;
       font-family: 'Paperlogy', system-ui, -apple-system, sans-serif;
       padding: 16px;
       overflow-x: hidden;
@@ -57,11 +57,11 @@
       z-index: 2;
       width: 100%;
       max-width: 410px;
-      background: #fffafd;
-      border: 3px solid #f7c6d8;
+      background: #fffdfe;
+      border: 3px solid #fadce7;
       border-radius: 30px;
       padding: 18px;
-      box-shadow: 0 20px 50px rgba(232, 146, 178, 0.25);
+      box-shadow: 0 20px 50px rgba(242, 186, 208, 0.25);
       transition: background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
     }
     body.dread-1 .shell { background: #1f1a19; border-color: #4b3a3a; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
@@ -78,7 +78,7 @@
       font-weight: 800;
       font-size: 18px;
       letter-spacing: -0.02em;
-      color: #d46b94;
+      color: #d991ad;
       transition: color 0.5s ease;
     }
     body.dread-1 .title { color: #d6c5c5; }
@@ -88,9 +88,9 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #ffeef5;
-      border: 1.5px solid #f7c6d8;
-      color: #c9628b;
+      background: #fff3f8;
+      border: 1.5px solid #fadce7;
+      color: #cf86a3;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
     body.dread-1 .badge, body.dread-2 .badge, body.dread-3 .badge {
@@ -103,8 +103,8 @@
       background: #ffffff;
       border-radius: 22px;
       overflow: hidden;
-      border: 3px solid #f7c6d8;
-      box-shadow: inset 0 2px 8px rgba(232, 146, 178, 0.12);
+      border: 3px solid #fadce7;
+      box-shadow: inset 0 2px 8px rgba(242, 186, 208, 0.12);
       transition: border-color 0.5s, background 0.5s;
     }
     body.dread-1 .screen-wrap { border-color: #44403c; background: #cfc8be; }
@@ -128,8 +128,8 @@
       min-width: 72px;
       max-width: 84%;
       background: #ffffff;
-      color: #8f4e68;
-      border: 2.5px solid #ed9ebe;
+      color: #a8768c;
+      border: 2.5px solid #f4bfd3;
       padding: 9px 16px;
       border-radius: 22px;
       font-family: 'Paperlogy', system-ui, sans-serif;
@@ -137,7 +137,7 @@
       font-weight: 600;
       line-height: 1.4;
       text-align: center;
-      box-shadow: 0 3px 0 rgba(237, 158, 190, 0.32);
+      box-shadow: 0 3px 0 rgba(244, 191, 211, 0.35);
       pointer-events: none;
       z-index: 3;
       transition: background 0.25s, color 0.25s, border-color 0.25s, letter-spacing 0.25s;
@@ -150,7 +150,7 @@
       transform: translateX(-50%);
       border-width: 11px 9px 0 9px;
       border-style: solid;
-      border-color: #ed9ebe transparent transparent transparent;
+      border-color: #f4bfd3 transparent transparent transparent;
     }
     .bubble::after {
       content: "";
@@ -191,11 +191,11 @@
       font-size: 12px;
     }
     .stat {
-      background: #fff7fb;
-      border: 1.5px solid #f7d0df;
+      background: #fff9fc;
+      border: 1.5px solid #fae0ea;
       padding: 8px 10px;
       border-radius: 14px;
-      color: #b55a7e;
+      color: #b87e96;
       font-weight: 700;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
@@ -206,7 +206,7 @@
     }
     .bar {
       height: 8px;
-      background: #ffe3ee;
+      background: #ffedf4;
       border-radius: 999px;
       overflow: hidden;
       margin-top: 5px;
@@ -216,11 +216,11 @@
     .bar > i {
       display: block;
       height: 100%;
-      background: linear-gradient(90deg, #ffbdd5, #f58cb4);
+      background: linear-gradient(90deg, #ffd1e2, #f9adc9);
       border-radius: 999px;
       transition: width .25s;
     }
-    .bar.neglect > i { background: linear-gradient(90deg, #f48ca3, #cc4466); }
+    .bar.neglect > i { background: linear-gradient(90deg, #f6b2c6, #e07b97); }
     .actions {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -234,9 +234,9 @@
     }
     .chat-box input {
       flex: 1;
-      border: 2px solid #f7c6d8;
-      background: #fffafd;
-      color: #8f4e68;
+      border: 2px solid #fadce7;
+      background: #fffcfe;
+      color: #a8768c;
       font-family: 'Paperlogy', system-ui, sans-serif;
       border-radius: 14px;
       padding: 9px 12px;
@@ -245,7 +245,7 @@
       outline: none;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
-    .chat-box input::placeholder { color: #e2a4bc; }
+    .chat-box input::placeholder { color: #e8c2d2; }
     body.dread-1 .chat-box input, body.dread-2 .chat-box input, body.dread-3 .chat-box input {
       border-color: #57534e;
       background: #1c1917;
@@ -253,7 +253,7 @@
     }
     body.dread-1 .chat-box input::placeholder, body.dread-2 .chat-box input::placeholder, body.dread-3 .chat-box input::placeholder { color: #71717a; }
     button {
-      border: 2px solid #f5b8cf;
+      border: 2px solid #f7d0df;
       border-radius: 14px;
       padding: 10px 6px;
       font-family: 'Paperlogy', system-ui, sans-serif;
@@ -261,14 +261,14 @@
       font-size: 12.5px;
       text-align: center;
       cursor: pointer;
-      background: linear-gradient(180deg, #fff5f9 0%, #ffe6f0 100%);
-      color: #b5547a;
-      box-shadow: 0 3px 0 #f2adc7;
+      background: linear-gradient(180deg, #fff9fc 0%, #fff0f6 100%);
+      color: #bd7c97;
+      box-shadow: 0 3px 0 #f7d0df;
       transition: background 0.25s, border-color 0.25s, color 0.25s, transform 0.1s, box-shadow 0.1s;
     }
     button:active {
       transform: translateY(2px);
-      box-shadow: 0 1px 0 #f2adc7;
+      box-shadow: 0 1px 0 #f7d0df;
     }
     body.dread-1 button, body.dread-2 button, body.dread-3 button {
       border-color: #44403c;
@@ -284,8 +284,9 @@
       gap: 6px;
       margin-top: 10px;
       font-size: 12px;
-      color: #d6d3d1;
+      color: #c999ad;
     }
+    body.dread-1 .sub-row, body.dread-2 .sub-row, body.dread-3 .sub-row { color: #a1a1aa; }
     .tune {
       margin-top: 10px;
       background: #1c1917;
@@ -378,9 +379,9 @@
       gap: 6px;
       font-size: 11px;
       font-weight: 700;
-      color: #c9628b;
-      background: #ffeef5;
-      border: 1.5px solid #f7c6d8;
+      color: #cf86a3;
+      background: #fff3f8;
+      border: 1.5px solid #fadce7;
       padding: 5px 11px;
       border-radius: 999px;
       flex: 1;
@@ -401,17 +402,18 @@
     .lv-fill {
       height: 100%;
       width: 0%;
-      background: #fb7185;
+      background: linear-gradient(90deg, #ffcade, #f7a6c5);
       border-radius: 999px;
       transition: width 0.25s;
     }
     .chip-btn {
       font-size: 11px;
-      font-weight: 800;
-      color: #9e4f41;
-      background: #fffdfb;
-      border: 1.5px solid #f2c2b2;
-      padding: 4px 10px;
+      font-weight: 700;
+      color: #bd7c97;
+      background: #fff7fb;
+      border: 1.5px solid #f7d0df;
+      box-shadow: 0 2px 0 #f7d0df;
+      padding: 5px 11px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -419,11 +421,12 @@
       background: #1c1917;
       border-color: #44403c;
       color: #a1a1aa;
+      box-shadow: none;
     }
     .dex-modal {
       position: fixed;
       inset: 0;
-      background: rgba(24, 24, 27, 0.55);
+      background: rgba(168, 118, 140, 0.32);
       display: none;
       align-items: center;
       justify-content: center;
@@ -434,20 +437,21 @@
     .dex-card {
       width: 100%;
       max-width: 340px;
-      background: #fffbeb;
-      border: 2.5px solid #6b5b55;
-      border-radius: 22px;
+      background: #fffafc;
+      border: 2.5px solid #f4bfd3;
+      border-radius: 24px;
       padding: 16px;
-      color: #4a3f3a;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      color: #a8768c;
+      box-shadow: 0 12px 30px rgba(232, 166, 192, 0.28);
     }
     .dex-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-weight: 900;
+      font-weight: 800;
       font-size: 15px;
       margin-bottom: 10px;
+      color: #cf86a3;
     }
     .dex-list {
       display: grid;
@@ -461,23 +465,25 @@
       font-size: 12px;
       padding: 7px 10px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1.5px solid #e7dfd5;
+      background: #fff5f9;
+      border: 1.5px solid #fae0ea;
     }
     .dex-item.found {
-      background: #ffe4e6;
-      border-color: #fda4af;
+      background: #ffe8f1;
+      border-color: #f7c0d5;
       font-weight: 700;
+      color: #b56c89;
     }
     .dex-close {
       width: 100%;
-      border: none;
-      background: #6b5b55;
-      color: #fffbeb;
-      font-weight: 800;
+      border: 2px solid #f7d0df;
+      background: #fff0f6;
+      color: #b56c89;
+      font-weight: 700;
       font-size: 13px;
       padding: 9px;
-      border-radius: 12px;
+      border-radius: 14px;
+      box-shadow: 0 2px 0 #f7d0df;
       cursor: pointer;
     }
   </style>
@@ -536,14 +542,14 @@
 
     <form class="chat-box" onsubmit="sendChat(event)">
       <input id="chat-input" type="text" placeholder="지옥이한테 한마디 던져 봐..." autocomplete="off" />
-      <button type="submit" style="padding:0 14px;background:#fde68a;">말 걸기</button>
+      <button type="submit" style="padding:0 14px;">말 걸기</button>
     </form>
 
     <div class="sub-row">
       <span id="state-label">상태: IDLE</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" style="padding:5px 9px;font-size:11px;background:#fecaca;" onclick="boostNeglect()">방치+25</button>
-        <button type="button" style="padding:5px 9px;font-size:11px;" id="horror-toggle" onclick="toggleHorror()">공포 ON</button>
+        <button type="button" style="padding:5px 10px;font-size:11px;background:#ffeaf2;border-color:#f4bfd3;box-shadow:0 2px 0 #f4bfd3;" onclick="boostNeglect()">방치+25</button>
+        <button type="button" style="padding:5px 10px;font-size:11px;" id="horror-toggle" onclick="toggleHorror()">공포 ON</button>
       </div>
     </div>
   </div>
