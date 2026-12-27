@@ -1707,12 +1707,12 @@
         const vh = window.innerHeight;
         badEndCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         badEndCtx.clearRect(0, 0, vw, vh);
-        const u = Math.max(0, elapsed - 5.0);
+        const u = Math.max(0, elapsed - 3.0);
         // 3) Gradually hijack browser tab title in Japanese
-        if (elapsed >= 10.5 && titlePhase < 2) {
+        if (elapsed >= 8.5 && titlePhase < 2) {
           titlePhase = 2;
           document.title = "死ね";
-        } else if (elapsed >= 5.0 && titlePhase < 1) {
+        } else if (elapsed >= 3.0 && titlePhase < 1) {
           titlePhase = 1;
           document.title = "なぜ置いていったの";
         }
@@ -1771,7 +1771,7 @@
           badEndWall.textContent += unit[idx % 2];
           idx++;
         }, 32);
-      }, 5000);
+      }, 3000);
     }
 
     function startWhyCrisis() {
