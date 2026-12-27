@@ -771,6 +771,9 @@
     let audioUnlocked = false;
     function ensureAudio() {
       try {
+        if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+          navigator.audioSession.type = "playback";
+        }
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
         if (!audioUnlocked) {
@@ -1426,6 +1429,7 @@
       petStartY = pt.y;
       petMoved = 0;
       petAccumDist = 0;
+      ensureAudio();
       canvas.setPointerCapture?.(e.pointerId);
     });
 
