@@ -509,22 +509,22 @@
 
   <script>
     const SRC = {
-      body: "./body.png?v=14",
-      body_blush: "./body_blush.png?v=14",
-      full: "./full.png?v=20",
-      hair: "./hair.png?v=14",
-      eyebrows: "./eyebrows.png?v=14",
-      idle: "./idle.png?v=35",
-      happy: "./happy.png?v=35",
-      blush: "./blush.png?v=35",
-      eat_l: "./eat_l.png?v=35",
-      eat_r: "./eat_r.png?v=35",
-      eat_l_eyes: "./eat_l_eyes.png?v=35",
-      eat_r_eyes: "./eat_r_eyes.png?v=35",
-      eat_l_mouth: "./eat_l_mouth.png?v=14",
-      eat_r_mouth: "./eat_r_mouth.png?v=14",
-      sleep: "./sleep.png?v=14",
-      angry: "./angry.png?v=35",
+      body: "./body.png?v=36",
+      body_blush: "./body_blush.png?v=36",
+      full: "./full.png?v=36",
+      hair: "./hair.png?v=36",
+      eyebrows: "./eyebrows.png?v=36",
+      idle: "./idle.png?v=36",
+      happy: "./happy.png?v=36",
+      blush: "./blush.png?v=36",
+      eat_l: "./eat_l.png?v=36",
+      eat_r: "./eat_r.png?v=36",
+      eat_l_eyes: "./eat_l_eyes.png?v=36",
+      eat_r_eyes: "./eat_r_eyes.png?v=36",
+      eat_l_mouth: "./eat_l_mouth.png?v=36",
+      eat_r_mouth: "./eat_r_mouth.png?v=36",
+      sleep: "./sleep.png?v=36",
+      angry: "./angry.png?v=36",
       angry_eye_l: "./angry_eye_l.png?v=14",
       angry_eye_r: "./angry_eye_r.png?v=14",
       angry_mouth: "./angry_mouth.png?v=14",
@@ -1962,14 +1962,6 @@
         drawRebornCharacter(charCtx, faceKey, lvl, t, detachFactor);
       }
       charCtx.restore();
-
-      if (lvl === 0) {
-        charCtx.save();
-        charCtx.globalCompositeOperation = "source-atop";
-        charCtx.fillStyle = "rgba(244, 240, 255, 0.24)";
-        charCtx.fillRect(0, 0, 512, 512);
-        charCtx.restore();
-      }
 
       if (lvl < 2) {
         const lift = Math.max(0, -bobY);
