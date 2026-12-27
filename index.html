@@ -233,7 +233,9 @@
       margin-top: 10px;
     }
     .chat-box input {
-      flex: 1;
+      flex: 1 1 0%;
+      min-width: 0;
+      width: 100%;
       border: 2px solid #fadce7;
       background: #fffcfe;
       color: #a8768c;
@@ -244,6 +246,11 @@
       font-weight: 500;
       outline: none;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
+    }
+    .chat-box button {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 0 14px;
     }
     .chat-box input::placeholder { color: #e8c2d2; }
     body.dread-1 .chat-box input, body.dread-2 .chat-box input, body.dread-3 .chat-box input {
@@ -2164,23 +2171,6 @@
         drawRebornCharacter(charCtx, faceKey, lvl, t, detachFactor);
       }
       charCtx.restore();
-
-      if (lvl < 2) {
-        const lift = Math.max(0, -bobY);
-        const sFactor = Math.max(0.65, 1 - lift * 0.008);
-        const sAlpha = Math.max(0.10, (lvl === 1 ? 0.20 : 0.26) - lift * 0.003);
-        ctx.save();
-        ctx.translate(256 + shakeX * 0.4, 418);
-        ctx.scale(sFactor, sFactor * 0.26);
-        const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, 92);
-        grad.addColorStop(0, `rgba(110, 72, 66, ${sAlpha.toFixed(3)})`);
-        grad.addColorStop(1, "rgba(110, 72, 66, 0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, 92, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
 
       if (lvl < 2) {
         ctx.save();
