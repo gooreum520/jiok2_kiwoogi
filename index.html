@@ -887,46 +887,16 @@
     }
 
     // ---- 귀여운 행동 효과음 (Web Audio API 합성) ----
-    function playEatSound() {
-      const ac = ensureAudio();
-      if (!ac) return;
-      const t0 = ac.currentTime;
-      for (let i = 0; i < 6; i++) {
-        const ts = t0 + i * 0.16;
-        // 오물오물 씹는 부드러운 "냠" 소리
-        const osc = ac.createOscillator();
-        const g = ac.createGain();
-        osc.type = "triangle";
-        const base = 360 + (i % 2) * 90 + Math.random() * 40;
-        osc.frequency.setValueAtTime(base, ts);
-        osc.frequency.exponentialRampToValueAtTime(base * 0.55, ts + 0.085);
-        g.gain.setValueAtTime(0.001, ts);
-        g.gain.linearRampToValueAtTime(0.16, ts + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.001, ts + 0.1);
-        osc.connect(g);
-        g.connect(ac.destination);
-        osc.start(ts);
-        osc.stop(ts + 0.11);
+    const eatAudio = new Audio("eat.mp3?v=121");
+    eatAudio.preload = "auto";
+    eatAudio.volume = 0.9;
 
-        // 살짝 아삭한 질감
-        const len = Math.floor(ac.sampleRate * 0.045);
-        const buf = ac.createBuffer(1, len, ac.sampleRate);
-        const ch = buf.getChannelData(0);
-        for (let j = 0; j < len; j++) ch[j] = (Math.random() * 2 - 1) * (1 - j / len);
-        const src = ac.createBufferSource();
-        src.buffer = buf;
-        const filt = ac.createBiquadFilter();
-        filt.type = "bandpass";
-        filt.frequency.value = 1800 + Math.random() * 700;
-        filt.Q.value = 2.5;
-        const ng = ac.createGain();
-        ng.gain.setValueAtTime(0.06, ts);
-        ng.gain.exponentialRampToValueAtTime(0.001, ts + 0.045);
-        src.connect(filt);
-        filt.connect(ng);
-        ng.connect(ac.destination);
-        src.start(ts);
-      }
+    function playEatSound() {
+      try {
+        eatAudio.currentTime = 0;
+        eatAudio.volume = 0.9;
+        eatAudio.play().catch(() => {});
+      } catch (_) {}
     }
 
     function playPlaySound() {
