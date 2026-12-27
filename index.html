@@ -784,7 +784,7 @@
         return audioCtx;
       } catch (_) { return null; }
     }
-    ["touchstart", "pointerdown", "mousedown"].forEach((ev) => {
+    ["touchstart", "touchend", "pointerdown", "mousedown", "click"].forEach((ev) => {
       document.addEventListener(ev, () => { ensureAudio(); }, { capture: true, passive: true });
     });
 
@@ -1071,9 +1071,7 @@
     }
 
     // 부드럽고 폭신한 쓰다듬기 "슥슥" 소리
-    function playPetSound() {
-      const ac = ensureAudio();
-      if (!ac) return;
+    function schedulePetSound(ac) {
       const t0 = ac.currentTime;
       const dur = 0.14;
       const len = Math.floor(ac.sampleRate * dur);
@@ -1095,6 +1093,15 @@
       filt.connect(g);
       g.connect(ac.destination);
       src.start(t0);
+    }
+    function playPetSound() {
+      const ac = ensureAudio();
+      if (!ac) return;
+      if (ac.state === "suspended") {
+        ac.resume().then(() => schedulePetSound(ac)).catch(() => {});
+        return;
+      }
+      schedulePetSound(ac);
     }
 
     // ---- 쓰다듬기(직접 손가락/마우스 드래그) + 북실북실 머리 스프링 물리 ----
