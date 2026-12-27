@@ -1835,7 +1835,7 @@
       const by = det * ((Math.random() - 0.5) * 12 + Math.cos(t * 3.8) * 8);
       const useBody = (faceKey === "blush" && loaded.body_blush) ? imgs.body_blush : imgs.body;
       if (loaded.body) c.drawImage(useBody, bx, by, 512, 512);
-      if (lvl === 0 && (faceKey === "happy" || mode === "wash" || faceKey === "blush") && faceKey !== "angry" && loaded.cheek_blush) {
+      if (lvl === 0 && (faceKey === "happy" || mode === "wash") && faceKey !== "blush" && faceKey !== "angry" && loaded.cheek_blush) {
         c.drawImage(imgs.cheek_blush, bx, by, 512, 512);
       }
 
