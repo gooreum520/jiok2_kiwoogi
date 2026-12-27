@@ -2182,7 +2182,17 @@
         ctx.restore();
       }
 
-      ctx.drawImage(charCanvas, 0, 0);
+      if (lvl < 2) {
+        ctx.save();
+        ctx.shadowColor = "rgba(64, 58, 66, 0.24)";
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 3;
+        ctx.drawImage(charCanvas, 0, 0);
+        ctx.restore();
+      } else {
+        ctx.drawImage(charCanvas, 0, 0);
+      }
 
       if (mode === "sleep" && lvl === 0) {
         ctx.fillStyle = "rgba(18, 22, 56, 0.22)";
