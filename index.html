@@ -1706,13 +1706,13 @@
           titlePhase = 1;
           document.title = "なぜ置いていったの";
         }
-        // 4) Gradually bleed deep crimson tint across Jiok as 死ね fills behind
-        const redP = Math.max(0, Math.min(1, u / 8.0));
+        // 4) Bleed intense, unhinged blood-red ("정신병 레드") across Jiok as 死ね fills behind
+        const redP = Math.max(0, Math.min(1, u / 6.5));
         if (redP > 0.001) {
-          const sat = 1 + redP * 3.8;
-          const bri = 0.42 - redP * 0.06;
-          const con = 1.08 + redP * 0.52;
-          badEndCanvas.style.filter = `sepia(${redP.toFixed(3)}) hue-rotate(-52deg) saturate(${sat.toFixed(2)}) brightness(${bri.toFixed(3)}) contrast(${con.toFixed(2)})`;
+          const sat = 1 + redP * 6.5;
+          const bri = 0.44 + redP * 0.14;
+          const con = 1.08 + redP * 0.88;
+          badEndCanvas.style.filter = `sepia(${redP.toFixed(3)}) hue-rotate(-54deg) saturate(${sat.toFixed(2)}) brightness(${bri.toFixed(3)}) contrast(${con.toFixed(2)}) drop-shadow(0 0 ${Math.round(redP * 28)}px rgba(255,0,20,${(redP * 0.75).toFixed(2)}))`;
         }
         // Phase 1 (5s+): gradually stretch vertically tall (anchored near feet)
         const stretchY = 1.0 + Math.min(0.62, u * 0.13);
