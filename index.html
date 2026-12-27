@@ -2077,28 +2077,21 @@
       }
 
       ctx.clearRect(0, 0, 512, 512);
-      const bgKey = mode === "eat" ? "bg_eat"
-        : mode === "wash" ? "bg_wash"
-        : mode === "sleep" ? "bg_sleep"
-        : "bg_play";
       if (lvl === 2) {
         ctx.fillStyle = "#160708";
         ctx.fillRect(0, 0, 512, 512);
-      } else if (loaded[bgKey]) {
-        ctx.drawImage(imgs[bgKey], 0, 0, 512, 512);
-        if (lvl === 1) {
-          ctx.fillStyle = "rgba(42, 34, 34, 0.45)";
-          ctx.fillRect(0, 0, 512, 512);
-        } else if (mode === "sleep" && lvl === 0) {
+      } else if (lvl === 1) {
+        ctx.fillStyle = "#cfc8be";
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.fillStyle = "rgba(42, 34, 34, 0.25)";
+        ctx.fillRect(0, 0, 512, 512);
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, 512, 512);
+        if (mode === "sleep") {
           ctx.fillStyle = "rgba(18, 22, 56, 0.34)";
           ctx.fillRect(0, 0, 512, 512);
         }
-      } else {
-        ctx.fillStyle = mode === "sleep" && lvl === 0
-          ? "#1e1b4b"
-          : lvl === 1 ? "#cfc8be"
-          : "#ffffff";
-        ctx.fillRect(0, 0, 512, 512);
       }
 
       let bobY = lvl >= 1 ? 0 : Math.sin(t * 2.4) * 5;
@@ -2180,8 +2173,8 @@
         ctx.translate(256 + shakeX * 0.4, 418);
         ctx.scale(sFactor, sFactor * 0.26);
         const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, 92);
-        grad.addColorStop(0, `rgba(110, 72, 66, ${sAlpha.toFixed(3)})`);
-        grad.addColorStop(1, "rgba(110, 72, 66, 0)");
+        grad.addColorStop(0, `rgba(156, 132, 179, ${sAlpha.toFixed(3)})`);
+        grad.addColorStop(1, "rgba(156, 132, 179, 0)");
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(0, 0, 92, 0, Math.PI * 2);
