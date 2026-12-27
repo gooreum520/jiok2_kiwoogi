@@ -1672,6 +1672,7 @@
     function startBadEnd() {
       if (badEndActive) return;
       badEndActive = true;
+      try { localStorage.setItem("jiok2_bad_end", "1"); } catch (_) {}
       crisisActive = false;
       afterHorrorTimer = 0;
       afterGlitchTimer = 0;
@@ -2646,6 +2647,19 @@
       say("…이 시간에 안 자고 왜 왔어?", "silent");
     }
     updateMetaUI();
+    // Resume breathing immediately on any tap when returning from background/reload
+    document.addEventListener("pointerdown", () => {
+      if (badEndActive) {
+        ensureAudio();
+        playBreathCycle();
+      }
+    }, { passive: true });
+    // Restore persistent bad ending across reloads/app restarts
+    try {
+      if (localStorage.getItem("jiok2_bad_end") === "1") {
+        startBadEnd();
+      }
+    } catch (_) {}
     syncHUD();
     requestAnimationFrame(loop);
   </script>
