@@ -563,33 +563,33 @@
 
   <script>
     const SRC = {
-      body: "./body.png?v=61",
-      body_blush: "./body_blush.png?v=61",
-      full: "./full.png?v=61",
-      hair: "./hair.png?v=61",
-      eyebrows: "./eyebrows.png?v=61",
-      idle: "./idle.png?v=61",
-      happy: "./happy.png?v=61",
-      blush: "./blush.png?v=61",
-      eat_l: "./eat_l.png?v=61",
-      eat_r: "./eat_r.png?v=61",
-      eat_l_eyes: "./eat_l_eyes.png?v=61",
-      eat_r_eyes: "./eat_r_eyes.png?v=61",
-      eat_l_mouth: "./eat_l_mouth.png?v=61",
-      eat_r_mouth: "./eat_r_mouth.png?v=61",
-      sleep: "./sleep.png?v=61",
-      angry: "./angry.png?v=61",
-      angry_eye_l: "./angry_eye_l.png?v=61",
-      angry_eye_r: "./angry_eye_r.png?v=61",
-      angry_mouth: "./angry_mouth.png?v=61",
-      idle_eye_l: "./idle_eye_l.png?v=61",
-      idle_eye_r: "./idle_eye_r.png?v=61",
-      idle_mouth: "./idle_mouth.png?v=61",
-      bg_play: "./bg_play.jpg?v=61",
-      bg_eat: "./bg_eat.jpg?v=61",
-      bg_wash: "./bg_wash.jpg?v=61",
-      bg_sleep: "./bg_sleep.jpg?v=61",
-      cheek_blush: "./cheek_blush.png?v=61"
+      body: "./body.png?v=62",
+      body_blush: "./body_blush.png?v=62",
+      full: "./full.png?v=62",
+      hair: "./hair.png?v=62",
+      eyebrows: "./eyebrows.png?v=62",
+      idle: "./idle.png?v=62",
+      happy: "./happy.png?v=62",
+      blush: "./blush.png?v=62",
+      eat_l: "./eat_l.png?v=62",
+      eat_r: "./eat_r.png?v=62",
+      eat_l_eyes: "./eat_l_eyes.png?v=62",
+      eat_r_eyes: "./eat_r_eyes.png?v=62",
+      eat_l_mouth: "./eat_l_mouth.png?v=62",
+      eat_r_mouth: "./eat_r_mouth.png?v=62",
+      sleep: "./sleep.png?v=62",
+      angry: "./angry.png?v=62",
+      angry_eye_l: "./angry_eye_l.png?v=62",
+      angry_eye_r: "./angry_eye_r.png?v=62",
+      angry_mouth: "./angry_mouth.png?v=62",
+      idle_eye_l: "./idle_eye_l.png?v=62",
+      idle_eye_r: "./idle_eye_r.png?v=62",
+      idle_mouth: "./idle_mouth.png?v=62",
+      bg_play: "./bg_play.jpg?v=62",
+      bg_eat: "./bg_eat.jpg?v=62",
+      bg_wash: "./bg_wash.jpg?v=62",
+      bg_sleep: "./bg_sleep.jpg?v=62",
+      cheek_blush: "./cheek_blush.png?v=62"
     };
 
     const imgs = {};
@@ -2077,21 +2077,28 @@
       }
 
       ctx.clearRect(0, 0, 512, 512);
+      const bgKey = mode === "eat" ? "bg_eat"
+        : mode === "wash" ? "bg_wash"
+        : mode === "sleep" ? "bg_sleep"
+        : "bg_play";
       if (lvl === 2) {
         ctx.fillStyle = "#160708";
         ctx.fillRect(0, 0, 512, 512);
-      } else if (lvl === 1) {
-        ctx.fillStyle = "#cfc8be";
-        ctx.fillRect(0, 0, 512, 512);
-        ctx.fillStyle = "rgba(42, 34, 34, 0.25)";
-        ctx.fillRect(0, 0, 512, 512);
-      } else {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, 512, 512);
-        if (mode === "sleep") {
+      } else if (loaded[bgKey]) {
+        ctx.drawImage(imgs[bgKey], 0, 0, 512, 512);
+        if (lvl === 1) {
+          ctx.fillStyle = "rgba(42, 34, 34, 0.45)";
+          ctx.fillRect(0, 0, 512, 512);
+        } else if (mode === "sleep" && lvl === 0) {
           ctx.fillStyle = "rgba(18, 22, 56, 0.34)";
           ctx.fillRect(0, 0, 512, 512);
         }
+      } else {
+        ctx.fillStyle = mode === "sleep" && lvl === 0
+          ? "#1e1b4b"
+          : lvl === 1 ? "#cfc8be"
+          : "#ffffff";
+        ctx.fillRect(0, 0, 512, 512);
       }
 
       let bobY = lvl >= 1 ? 0 : Math.sin(t * 2.4) * 5;
