@@ -531,10 +531,10 @@
       idle_eye_l: "./idle_eye_l.png?v=14",
       idle_eye_r: "./idle_eye_r.png?v=14",
       idle_mouth: "./idle_mouth.png?v=14",
-      bg_play: "./bg_play.jpg?v=30",
-      bg_eat: "./bg_eat.jpg?v=30",
-      bg_wash: "./bg_wash.jpg?v=30",
-      bg_sleep: "./bg_sleep.jpg?v=30"
+      bg_play: "./bg_play.jpg?v=31",
+      bg_eat: "./bg_eat.jpg?v=31",
+      bg_wash: "./bg_wash.jpg?v=31",
+      bg_sleep: "./bg_sleep.jpg?v=31"
     };
 
     const imgs = {};
@@ -1959,6 +1959,31 @@
         drawRebornCharacter(charCtx, faceKey, lvl, t, detachFactor);
       }
       charCtx.restore();
+
+      if (lvl === 0) {
+        charCtx.save();
+        charCtx.globalCompositeOperation = "source-atop";
+        charCtx.fillStyle = "rgba(244, 240, 255, 0.24)";
+        charCtx.fillRect(0, 0, 512, 512);
+        charCtx.restore();
+      }
+
+      if (lvl < 2) {
+        const lift = Math.max(0, -bobY);
+        const sFactor = Math.max(0.65, 1 - lift * 0.008);
+        const sAlpha = Math.max(0.10, (lvl === 1 ? 0.20 : 0.26) - lift * 0.003);
+        ctx.save();
+        ctx.translate(256 + shakeX * 0.4, 418);
+        ctx.scale(sFactor, sFactor * 0.26);
+        const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, 92);
+        grad.addColorStop(0, `rgba(110, 72, 66, ${sAlpha.toFixed(3)})`);
+        grad.addColorStop(1, "rgba(110, 72, 66, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 92, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
       ctx.drawImage(charCanvas, 0, 0);
 
