@@ -41,8 +41,12 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: linear-gradient(155deg, #fffafc 0%, #fff1f6 52%, #ffebf3 100%);
-      color: #a8768c;
+      background-color: #fffaf8;
+      background-image:
+        linear-gradient(90deg, rgba(244, 224, 230, 0.55) 50%, transparent 50%),
+        linear-gradient(rgba(244, 224, 230, 0.55) 50%, transparent 50%);
+      background-size: 52px 52px;
+      color: #846e78;
       font-family: 'Paperlogy', system-ui, -apple-system, sans-serif;
       padding: 16px;
       overflow-x: hidden;
@@ -57,11 +61,11 @@
       z-index: 2;
       width: 100%;
       max-width: 410px;
-      background: #fffefa;
-      border: 3px solid #fadce7;
+      background: #fffefb;
+      border: 3px solid #d5c1c7;
       border-radius: 30px;
       padding: 18px;
-      box-shadow: 0 20px 50px rgba(242, 186, 208, 0.25);
+      box-shadow: 0 18px 44px rgba(196, 174, 182, 0.28);
       transition: background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
     }
     body.dread-1 .shell { background: #1f1a19; border-color: #4b3a3a; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
@@ -78,7 +82,7 @@
       font-weight: 800;
       font-size: 18px;
       letter-spacing: -0.02em;
-      color: #d991ad;
+      color: #7f6d75;
       transition: color 0.5s ease;
     }
     body.dread-1 .title { color: #d6c5c5; }
@@ -88,9 +92,9 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #fff3f8;
-      border: 1.5px solid #fadce7;
-      color: #cf86a3;
+      background: #ebf5fd;
+      border: 1.5px solid #c0d6ea;
+      color: #6886a4;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
     body.dread-1 .badge, body.dread-2 .badge, body.dread-3 .badge {
@@ -100,11 +104,11 @@
     }
     .screen-wrap {
       position: relative;
-      background: #fdfae9;
+      background: #f7eee9;
       border-radius: 22px;
       overflow: hidden;
-      border: 3px solid #fadce7;
-      box-shadow: inset 0 2px 8px rgba(242, 186, 208, 0.12);
+      border: 3px solid #d5c1c7;
+      box-shadow: inset 0 2px 8px rgba(182, 160, 168, 0.14);
       transition: border-color 0.5s, background 0.5s;
     }
     body.dread-1 .screen-wrap { border-color: #44403c; background: #cfc8be; }
@@ -128,8 +132,8 @@
       min-width: 72px;
       max-width: 84%;
       background: #ffffff;
-      color: #a8768c;
-      border: 2.5px solid #f4bfd3;
+      color: #6f656f;
+      border: 2.5px solid #c0d6ea;
       padding: 9px 16px;
       border-radius: 22px;
       font-family: 'Paperlogy', system-ui, sans-serif;
@@ -137,7 +141,7 @@
       font-weight: 600;
       line-height: 1.4;
       text-align: center;
-      box-shadow: 0 3px 0 rgba(244, 191, 211, 0.35);
+      box-shadow: 0 3px 0 rgba(192, 214, 234, 0.42);
       pointer-events: none;
       z-index: 3;
       transition: background 0.25s, color 0.25s, border-color 0.25s, letter-spacing 0.25s;
@@ -150,7 +154,7 @@
       transform: translateX(-50%);
       border-width: 11px 9px 0 9px;
       border-style: solid;
-      border-color: #f4bfd3 transparent transparent transparent;
+      border-color: #c0d6ea transparent transparent transparent;
     }
     .bubble::after {
       content: "";
@@ -204,11 +208,11 @@
       font-size: 12px;
     }
     .stat {
-      background: #fff9fc;
-      border: 1.5px solid #fae0ea;
+      background: #fdfaf8;
+      border: 1.5px solid #e6d8da;
       padding: 8px 10px;
       border-radius: 14px;
-      color: #b87e96;
+      color: #8a747c;
       font-weight: 700;
       transition: background 0.5s, border-color 0.5s, color 0.5s;
     }
@@ -219,7 +223,7 @@
     }
     .bar {
       height: 8px;
-      background: #ffedf4;
+      background: #f2eaec;
       border-radius: 999px;
       overflow: hidden;
       margin-top: 5px;
@@ -229,11 +233,11 @@
     .bar > i {
       display: block;
       height: 100%;
-      background: linear-gradient(90deg, #ffd1e2, #f9adc9);
+      background: linear-gradient(90deg, #cfe4f7, #9fc4e8);
       border-radius: 999px;
       transition: width .25s;
     }
-    .bar.neglect > i { background: linear-gradient(90deg, #f6b2c6, #e07b97); }
+    .bar.neglect > i { background: linear-gradient(90deg, #f0b8c6, #d98296); }
     .actions {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -249,9 +253,9 @@
       flex: 1 1 0%;
       min-width: 0;
       width: 100%;
-      border: 2px solid #fadce7;
-      background: #fffcfe;
-      color: #a8768c;
+      border: 2px solid #d9c8cc;
+      background: #fffefe;
+      color: #7f6d75;
       font-family: 'Paperlogy', system-ui, sans-serif;
       border-radius: 14px;
       padding: 9px 12px;
@@ -265,7 +269,7 @@
       white-space: nowrap;
       padding: 0 14px;
     }
-    .chat-box input::placeholder { color: #e8c2d2; }
+    .chat-box input::placeholder { color: #c9b6bc; }
     body.dread-1 .chat-box input, body.dread-2 .chat-box input, body.dread-3 .chat-box input {
       border-color: #57534e;
       background: #1c1917;
@@ -273,7 +277,7 @@
     }
     body.dread-1 .chat-box input::placeholder, body.dread-2 .chat-box input::placeholder, body.dread-3 .chat-box input::placeholder { color: #71717a; }
     button {
-      border: 2px solid #f7d0df;
+      border: 2px solid #d9c8cc;
       border-radius: 14px;
       padding: 10px 6px;
       font-family: 'Paperlogy', system-ui, sans-serif;
@@ -281,14 +285,34 @@
       font-size: 12.5px;
       text-align: center;
       cursor: pointer;
-      background: linear-gradient(180deg, #fff9fc 0%, #fff0f6 100%);
-      color: #bd7c97;
-      box-shadow: 0 3px 0 #f7d0df;
+      background: linear-gradient(180deg, #fffdf9 0%, #f6efe7 100%);
+      color: #7f6d75;
+      box-shadow: 0 3px 0 #d9c8cc;
       transition: background 0.25s, border-color 0.25s, color 0.25s, transform 0.1s, box-shadow 0.1s;
     }
     button:active {
       transform: translateY(2px);
-      box-shadow: 0 1px 0 #f7d0df;
+      box-shadow: 0 1px 0 #d9c8cc;
+    }
+    body:not(.dread-1):not(.dread-2):not(.dread-3) .actions button:nth-child(1) {
+      background: linear-gradient(180deg, #fff8f9 0%, #fceef1 100%);
+      border-color: #ecc4cc; color: #a46c78; box-shadow: 0 3px 0 #ecc4cc;
+    }
+    body:not(.dread-1):not(.dread-2):not(.dread-3) .actions button:nth-child(2) {
+      background: linear-gradient(180deg, #f5faff 0%, #e9f3fc 100%);
+      border-color: #bed6ec; color: #6080a2; box-shadow: 0 3px 0 #bed6ec;
+    }
+    body:not(.dread-1):not(.dread-2):not(.dread-3) .actions button:nth-child(3) {
+      background: linear-gradient(180deg, #f6fbf3 0%, #ebf5e6 100%);
+      border-color: #c2d6b4; color: #6c8860; box-shadow: 0 3px 0 #c2d6b4;
+    }
+    body:not(.dread-1):not(.dread-2):not(.dread-3) .actions button:nth-child(4) {
+      background: linear-gradient(180deg, #fdf9f2 0%, #f5ece0 100%);
+      border-color: #decab6; color: #8c7260; box-shadow: 0 3px 0 #decab6;
+    }
+    body:not(.dread-1):not(.dread-2):not(.dread-3) .actions button:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(180, 162, 168, 0.45);
     }
     body.dread-1 button, body.dread-2 button, body.dread-3 button {
       border-color: #44403c;
@@ -304,7 +328,7 @@
       gap: 6px;
       margin-top: 10px;
       font-size: 12px;
-      color: #c999ad;
+      color: #9d878f;
     }
     body.dread-1 .sub-row, body.dread-2 .sub-row, body.dread-3 .sub-row { color: #a1a1aa; }
     .tune {
@@ -1436,6 +1460,7 @@
       hairVY += Math.max(-8, Math.min(8, dy)) * 3.5;
       hairVRot += Math.max(-8, Math.min(8, dx)) * 0.06;
       hairSquash = Math.min(0.065, hairSquash + 0.02);
+      clearMoodTimers();
       petMoodTimer = 1.25;
 
       petAccumDist += dist;
@@ -1467,15 +1492,14 @@
             say("…만지지 마.", "why");
             playStaticBurst(0.26, 0.16);
           } else if (leafTapCount <= 5) {
+            clearMoodTimers();
             blushTimer = 2.6;
             flapArmsTimer = 2.6;
-            leafAngryTimer = 0;
-            hitAngryTimer = 0;
             for (let i = 0; i < 4; i++) spawnHeart(256 + (Math.random() - 0.5) * 90, 210 + (Math.random() - 0.5) * 40);
             playChatPopSound();
             say(LEAF_LINES_BLUSH[leafTapCount - 1]);
           } else {
-            blushTimer = 0;
+            clearMoodTimers();
             leafAngryTimer = 4.5;
             neglect = clamp(neglect + 15);
             unlockEgg("leaf6");
@@ -1490,16 +1514,14 @@
             say("왜?", "why");
             playStaticBurst(0.26, 0.16);
           } else if (getLvInfo().lv >= 5) {
-            blushTimer = 0;
-            hitAngryTimer = 0;
+            clearMoodTimers();
             hitFlapTimer = 2.4;
             flapArmsTimer = 2.4;
             hitShake = 0.6;
             playSlapSound();
             say("하지마!");
           } else {
-            blushTimer = 0;
-            hitFlapTimer = 0;
+            clearMoodTimers();
             hitAngryTimer = 2.6;
             hitShake = 1.0;
             playSlapSound();
@@ -1924,9 +1946,19 @@
       syncHUD();
     }
 
+    function clearMoodTimers() {
+      petMoodTimer = 0;
+      blushTimer = 0;
+      flapArmsTimer = 0;
+      hitFlapTimer = 0;
+      leafAngryTimer = 0;
+      hitAngryTimer = 0;
+    }
+
     function doAction(act) {
       ensureAudio();
       idleWatchTimer = 0;
+      clearMoodTimers();
       const prevLvl = getHorrorLevel();
       if (act === "eat") {
         mode = "eat"; actionTimer = 2.8;
