@@ -661,10 +661,10 @@
       eat_l_mouth: "./eat_l_mouth.png?v=93",
       eat_r_mouth: "./eat_r_mouth.png?v=93",
       sleep: "./sleep.png?v=93",
-      angry: "./angry.png?v=93",
-      angry_eye_l: "./angry_eye_l.png?v=93",
-      angry_eye_r: "./angry_eye_r.png?v=93",
-      angry_mouth: "./angry_mouth.png?v=93",
+      angry: "./angry.png?v=132",
+      angry_eye_l: "./angry_eye_l.png?v=132",
+      angry_eye_r: "./angry_eye_r.png?v=132",
+      angry_mouth: "./angry_mouth.png?v=132",
       idle_eye_l: "./idle_eye_l.png?v=93",
       idle_eye_r: "./idle_eye_r.png?v=93",
       idle_mouth: "./idle_mouth.png?v=93",
@@ -681,7 +681,8 @@
       body_hit_noarms: "./body_hit_noarms.png?v=93",
       arm_hit_l: "./arm_hit_l.png?v=93",
       arm_hit_r: "./arm_hit_r.png?v=93",
-      glitch_face: "./glitch_face.png?v=128"
+      glitch_face: "./glitch_face.png?v=132",
+      glitch_face_up: "./glitch_face_up.png?v=132"
     };
 
     const imgs = {};
@@ -1116,6 +1117,7 @@
     let hitFlapTimer = 0;
     let afterHorrorTimer = 0;
     let afterGlitchTimer = 0;
+    let afterGlitchUp = false;
     let phase2WarpStart = -1;
     let nextGlitchCooldown = 0;
     let escapedWhyOnce = false;
@@ -1671,7 +1673,7 @@
       updateDrone(0);
       if (shell) shell.style.display = "none";
       badEndOverlay.classList.add("active");
-      // Prepare composite offscreen canvas for eerie stretch & connected head-slide warp
+      // Prepare composite offscreen canvases (front stare + rolled-up eyes smile) for classic Japanese horror cut
       const beSrc = document.createElement("canvas");
       beSrc.width = 512;
       beSrc.height = 512;
@@ -1679,6 +1681,15 @@
       if (loaded.body) beSrcCtx.drawImage(imgs.body, 0, 0, 512, 512);
       if (loaded.glitch_face) beSrcCtx.drawImage(imgs.glitch_face, 0, 0, 512, 512);
       if (loaded.hair) beSrcCtx.drawImage(imgs.hair, 0, 0, 512, 512);
+
+      const beSrcUp = document.createElement("canvas");
+      beSrcUp.width = 512;
+      beSrcUp.height = 512;
+      const beSrcUpCtx = beSrcUp.getContext("2d");
+      if (loaded.body) beSrcUpCtx.drawImage(imgs.body, 0, 0, 512, 512);
+      if (loaded.glitch_face_up) beSrcUpCtx.drawImage(imgs.glitch_face_up, 0, 0, 512, 512);
+      else if (loaded.glitch_face) beSrcUpCtx.drawImage(imgs.glitch_face, 0, 0, 512, 512);
+      if (loaded.hair) beSrcUpCtx.drawImage(imgs.hair, 0, 0, 512, 512);
 
       // Full-viewport unbounded canvas so stretch & head-slide break past any frame
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1730,6 +1741,14 @@
         const drawTop = baseBottom - drawH;
         const drawW = baseSize * squashX;
         const baseLeft = (vw - drawW) * 0.5;
+        // Silent, crisp classic J-horror expression cut between front stare & rolled-up eyes smile (no cheesy glitch)
+        let useUp = false;
+        if (elapsed >= 4.8 && elapsed < 6.4) useUp = true;
+        else if (elapsed >= 7.8 && elapsed < 9.8) useUp = true;
+        else if (elapsed >= 9.8) {
+          useUp = (Math.sin(elapsed * 0.9) + Math.sin(elapsed * 1.7) * 0.35) > -0.25;
+        }
+        const activeSrc = useUp ? beSrcUp : beSrc;
         const stripH = 2;
         for (let sy = 0; sy < 512; sy += stripH) {
           const tNeck = Math.max(0, Math.min(1, (430 - sy) / 290));
@@ -1737,7 +1756,7 @@
           const dx = shiftMax * ease;
           const dy = drawTop + (sy / 512) * drawH;
           const dh = (stripH / 512) * drawH + 0.9;
-          badEndCtx.drawImage(beSrc, 0, sy, 512, stripH, baseLeft + dx, dy, drawW, dh);
+          badEndCtx.drawImage(activeSrc, 0, sy, 512, stripH, baseLeft + dx, dy, drawW, dh);
         }
         requestAnimationFrame(drawWarpedStare);
       };
@@ -2104,8 +2123,20 @@
       const det = detachFactor;
 
       // iOS Safari 호환: c.filter 없이 원본 파츠를 안정적으로 그림
-      const bx = det * ((Math.random() - 0.5) * 14 + Math.sin(t * 4.5) * 10);
-      const by = det * ((Math.random() - 0.5) * 12 + Math.cos(t * 3.8) * 8);
+      // 2회차 2차 방치: 글리치 없이 아주 느리게 고개만 왼쪽으로 기울어지는 일본 고전 공포 연출
+      const isPhase2Still = escapedWhyOnce && lvl === 2;
+      const bx = isPhase2Still ? 0 : det * ((Math.random() - 0.5) * 14 + Math.sin(t * 4.5) * 10);
+      const by = isPhase2Still ? 0 : det * ((Math.random() - 0.5) * 12 + Math.cos(t * 3.8) * 8);
+      if (isPhase2Still) {
+        if (phase2WarpStart < 0) phase2WarpStart = t;
+        const tiltP = Math.min(1, Math.max(0, (t - phase2WarpStart) / 9.0));
+        c.save();
+        c.translate(256, 480);
+        c.rotate(-0.18 * (tiltP * tiltP * (3 - 2 * tiltP)));
+        c.translate(-256, -480);
+      } else if (lvl < 2) {
+        phase2WarpStart = -1;
+      }
       if (lvl === 0 && hitFlapTimer > 0 && loaded.body_hit_noarms && loaded.arm_hit_l && loaded.arm_hit_r) {
         const flap = Math.sin(t * 22) * 0.34;
         c.save();
@@ -2209,36 +2240,17 @@
         }
       } else {
       if (afterGlitchTimer > 0 && loaded.glitch_face) {
-        const gx = (Math.random() - 0.5) * 10;
-        const gy = (Math.random() - 0.5) * 4;
-        c.drawImage(imgs.glitch_face, bx + gx, by + gy, 512, 512);
-        // Subtle horizontal TV glitch bars
-        for (let i = 0; i < 4; i++) {
-          const barY = Math.random() * 512;
-          const barH = 3 + Math.random() * 8;
-          c.fillStyle = Math.random() < 0.5 ? "rgba(0,0,0,0.28)" : "rgba(255,255,255,0.28)";
-          c.fillRect(0, barY, 512, barH);
-        }
+        // Silent, crisp expression blink (no TV glitch bars, no shake)
+        const gf = (afterGlitchUp && loaded.glitch_face_up) ? imgs.glitch_face_up : imgs.glitch_face;
+        c.drawImage(gf, 0, 0, 512, 512);
       } else {
-        if (escapedWhyOnce && lvl === 2 && loaded.idle_eye_l && loaded.idle_eye_r && loaded.idle_mouth) {
-          if (phase2WarpStart < 0) phase2WarpStart = t;
-          const wp = Math.min(1, Math.max(0, (t - phase2WarpStart) / 5.5));
-          const drawArchWarp = (img, cx, hw, maxLift, maxDrop, pivotY) => {
-            const x0 = Math.max(0, Math.floor(cx - hw - 6));
-            const x1 = Math.min(510, Math.ceil(cx + hw + 6));
-            for (let x = x0; x <= x1; x += 2) {
-              const nx = Math.max(-1, Math.min(1, (x - cx) / hw));
-              const arch = Math.cos(nx * Math.PI * 0.5);
-              const dy = wp * (-arch * maxLift + (1 - arch) * maxDrop);
-              const sy = 1 + wp * (0.28 * (1 - Math.abs(nx) * 0.45));
-              c.drawImage(img, x, 0, 2, 512, x, dy - pivotY * (sy - 1), 2, 512 * sy);
-            }
-          };
-          drawArchWarp(imgs.idle_eye_l, 179.5, 42, 34, 24, 300);
-          drawArchWarp(imgs.idle_eye_r, 331.5, 42, 34, 24, 300);
-          drawArchWarp(imgs.idle_mouth, 255.5, 16, 22, 16, 364);
+        if (isPhase2Still && (loaded.glitch_face || loaded.glitch_face_up)) {
+          // Classic Japanese horror: dead stillness, silent frame cut between front stare and rolled-up eyes smile
+          const p2t = Math.max(0, t - phase2WarpStart);
+          const showUp = loaded.glitch_face_up && (Math.sin(p2t * 0.85) + Math.sin(p2t * 2.13) * 0.55) > 0.62;
+          const p2Face = showUp ? imgs.glitch_face_up : imgs.glitch_face;
+          if (p2Face) c.drawImage(p2Face, 0, 0, 512, 512);
         } else {
-          if (lvl < 2) phase2WarpStart = -1;
           if (loaded[faceKey]) {
             c.drawImage(imgs[faceKey], 0, 0, 512, 512);
           }
@@ -2254,6 +2266,7 @@
           drawPartAtPivot(c, imgs.hair, 256, 210, hairX, hairY, hairRot, hsx, hsy);
         }
       }
+      if (isPhase2Still) c.restore();
     }
 
     function renderWhyCrisis(now) {
@@ -2361,9 +2374,9 @@
         } else {
           nextGlitchCooldown -= dt;
           if (nextGlitchCooldown <= 0 && !crisisActive && horrorEnabled) {
-            afterGlitchTimer = 0.18 + Math.random() * 0.18;
-            nextGlitchCooldown = 2.0 + Math.random() * 3.0;
-            playStaticBurst(afterGlitchTimer, 0.14);
+            afterGlitchTimer = 0.22 + Math.random() * 0.16;
+            afterGlitchUp = Math.random() < 0.5;
+            nextGlitchCooldown = 2.8 + Math.random() * 2.4;
           }
         }
       } else {
