@@ -2240,9 +2240,8 @@
         }
       } else {
       if (afterGlitchTimer > 0 && loaded.glitch_face) {
-        // Silent, crisp expression blink (no TV glitch bars, no shake)
-        const gf = (afterGlitchUp && loaded.glitch_face_up) ? imgs.glitch_face_up : imgs.glitch_face;
-        c.drawImage(gf, 0, 0, 512, 512);
+        // Silent, crisp front stare blink only (no TV glitch bars, no rolled-up eyes in peaceful mode)
+        c.drawImage(imgs.glitch_face, 0, 0, 512, 512);
       } else {
         if (isPhase2Still && (loaded.glitch_face || loaded.glitch_face_up)) {
           // Classic Japanese horror: dead stillness, silent frame cut between front stare and rolled-up eyes smile
@@ -2375,7 +2374,7 @@
           nextGlitchCooldown -= dt;
           if (nextGlitchCooldown <= 0 && !crisisActive && horrorEnabled) {
             afterGlitchTimer = 0.22 + Math.random() * 0.16;
-            afterGlitchUp = Math.random() < 0.5;
+            afterGlitchUp = false;
             nextGlitchCooldown = 2.8 + Math.random() * 2.4;
           }
         }
