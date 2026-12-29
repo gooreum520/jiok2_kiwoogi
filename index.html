@@ -2499,16 +2499,17 @@
         tilt = Math.sin(t * 4.5) * 0.13;
         scaleX = 1.07 - bp * 0.12;
         scaleY = 0.93 + bp * 0.12;
-      } else {
+      } else if (mode === "wash" && lvl === 0) {
         lastPlaySinSign = 0;
-      }
-      else if (mode === "wash" && lvl === 0) {
         scaleX = 1 + Math.sin(t * 14) * 0.04;
         scaleY = 1 - Math.sin(t * 14) * 0.04;
       } else if (mode === "eat" && lvl === 0) {
+        lastPlaySinSign = 0;
         chewPhase = Math.sin(t * 8.5);
         scaleY = 1 + chewPhase * 0.03;
         tilt = chewPhase * 0.038;
+      } else {
+        lastPlaySinSign = 0;
       }
 
       const detachFactor = lvl >= 2 ? Math.min(1, (neglect - 60) / 35) : 0;
