@@ -1525,9 +1525,8 @@
             clearMoodTimers();
             blushTimer = 2.6;
             flapArmsTimer = 2.6;
-            hitShake = 0.85;
             for (let i = 0; i < 4; i++) spawnHeart(256 + (Math.random() - 0.5) * 90, 210 + (Math.random() - 0.5) * 40);
-            playBlushSound();
+            playChatPopSound();
             say(LEAF_LINES_BLUSH[leafTapCount - 1]);
           } else {
             clearMoodTimers();
@@ -1548,8 +1547,8 @@
             clearMoodTimers();
             hitFlapTimer = 2.4;
             flapArmsTimer = 2.4;
-            hitShake = 0.6;
-            playSlapSound();
+            hitShake = 0.95;
+            playBlushSound();
             say("하지마!");
           } else {
             clearMoodTimers();
