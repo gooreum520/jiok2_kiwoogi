@@ -973,37 +973,29 @@
       } catch (_) {}
     }
 
+    const sleepSnoreAudio = new Audio("snore.mp3?v=135");
+    sleepSnoreAudio.loop = true;
+    sleepSnoreAudio.preload = "auto";
+    sleepSnoreAudio.volume = 0.72;
+
+    function stopSleepSound() {
+      try {
+        sleepSnoreAudio.pause();
+        sleepSnoreAudio.currentTime = 0;
+      } catch (_) {}
+    }
+
     function playSleepSound() {
-      const ac = ensureAudio();
-      if (!ac) return;
-      const t0 = ac.currentTime;
-      // 부드러운 쿨~ 쿨~ 숨소리 2회
-      for (let i = 0; i < 2; i++) {
-        const ts = t0 + i * 0.9;
-        const dur = 0.68;
-        const len = Math.floor(ac.sampleRate * dur);
-        const buf = ac.createBuffer(1, len, ac.sampleRate);
-        const ch = buf.getChannelData(0);
-        for (let j = 0; j < len; j++) ch[j] = Math.random() * 2 - 1;
-        const src = ac.createBufferSource();
-        src.buffer = buf;
-        const filt = ac.createBiquadFilter();
-        filt.type = "bandpass";
-        filt.frequency.setValueAtTime(i === 0 ? 420 : 320, ts);
-        filt.frequency.linearRampToValueAtTime(i === 0 ? 640 : 210, ts + dur);
-        filt.Q.value = 3.2;
-        const g = ac.createGain();
-        g.gain.setValueAtTime(0.001, ts);
-        g.gain.linearRampToValueAtTime(0.11, ts + dur * 0.35);
-        g.gain.exponentialRampToValueAtTime(0.001, ts + dur);
-        src.connect(filt);
-        filt.connect(g);
-        g.connect(ac.destination);
-        src.start(ts);
-      }
+      try {
+        sleepSnoreAudio.currentTime = 0;
+        sleepSnoreAudio.loop = true;
+        sleepSnoreAudio.volume = 0.72;
+        sleepSnoreAudio.play().catch(() => {});
+      } catch (_) {}
     }
 
     function playWakeSound() {
+      stopSleepSound();
       const ac = ensureAudio();
       if (!ac) return;
       const t0 = ac.currentTime;
@@ -1974,6 +1966,7 @@
 
     function doAction(act) {
       ensureAudio();
+      if (act !== "sleep") stopSleepSound();
       idleWatchTimer = 0;
       clearMoodTimers();
       const prevLvl = getHorrorLevel();
