@@ -1525,6 +1525,7 @@
             clearMoodTimers();
             blushTimer = 2.6;
             flapArmsTimer = 2.6;
+            hitShake = 0.85;
             for (let i = 0; i < 4; i++) spawnHeart(256 + (Math.random() - 0.5) * 90, 210 + (Math.random() - 0.5) * 40);
             playBlushSound();
             say(LEAF_LINES_BLUSH[leafTapCount - 1]);
@@ -2526,7 +2527,7 @@
 
       const detachFactor = lvl >= 2 ? Math.min(1, (neglect - 60) / 35) : 0;
       const shakeX = (lvl >= 2 ? (Math.random() - 0.5) * 18 : (lvl === 1 ? (Math.random() - 0.5) * 2.5 : 0)) + Math.sin(t * 70) * hitShake * 10;
-      const shakeY = lvl >= 2 ? (Math.random() - 0.5) * 18 : (lvl === 1 ? (Math.random() - 0.5) * 2.5 : 0);
+      const shakeY = (lvl >= 2 ? (Math.random() - 0.5) * 18 : (lvl === 1 ? (Math.random() - 0.5) * 2.5 : 0)) + Math.cos(t * 62) * hitShake * 5;
 
       let faceKey = "idle";
       if (mode === "sleep" && lvl === 0 && blushTimer <= 0 && leafAngryTimer <= 0) faceKey = "sleep";
