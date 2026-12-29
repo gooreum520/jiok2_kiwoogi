@@ -978,6 +978,15 @@
     sleepSnoreAudio.preload = "auto";
     sleepSnoreAudio.volume = 0.72;
 
+    function stopAllActionSounds() {
+      [eatAudio, washBubbleAudio, sleepSnoreAudio].forEach(a => {
+        try {
+          a.pause();
+          a.currentTime = 0;
+        } catch (_) {}
+      });
+    }
+
     function stopSleepSound() {
       try {
         sleepSnoreAudio.pause();
@@ -1966,7 +1975,7 @@
 
     function doAction(act) {
       ensureAudio();
-      if (act !== "sleep") stopSleepSound();
+      stopAllActionSounds();
       idleWatchTimer = 0;
       clearMoodTimers();
       const prevLvl = getHorrorLevel();
