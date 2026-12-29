@@ -1547,8 +1547,8 @@
             clearMoodTimers();
             hitFlapTimer = 2.4;
             flapArmsTimer = 2.4;
-            hitShake = 0.95;
-            playBlushSound();
+            hitShake = 0.6;
+            playSlapSound();
             say("하지마!");
           } else {
             clearMoodTimers();
@@ -1959,8 +1959,9 @@
         blushTimer = 3.2;
         leafAngryTimer = 0;
         idleWatchTimer = 0;
+        hitShake = 0.95;
         unlockEgg("deku");
-        playChatPopSound();
+        playBlushSound();
         say("……!!!");
         for (let i = 0; i < 8; i++) {
           spawnHeart(256 + (Math.random() - 0.5) * 140, 190 + (Math.random() - 0.5) * 60);
