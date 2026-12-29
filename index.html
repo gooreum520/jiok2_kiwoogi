@@ -995,8 +995,20 @@
       } catch (_) {}
     }
 
+    const blushAudio = new Audio("blush.mp3?v=139");
+    blushAudio.preload = "auto";
+    blushAudio.volume = 0.85;
+
+    function playBlushSound() {
+      try {
+        blushAudio.currentTime = 0;
+        blushAudio.volume = 0.85;
+        blushAudio.play().catch(() => {});
+      } catch (_) {}
+    }
+
     function stopAllActionSounds() {
-      [eatAudio, washBubbleAudio, sleepSnoreAudio, bounceAudio].forEach(a => {
+      [eatAudio, washBubbleAudio, sleepSnoreAudio, bounceAudio, blushAudio].forEach(a => {
         try {
           a.pause();
           a.currentTime = 0;
@@ -1514,7 +1526,7 @@
             blushTimer = 2.6;
             flapArmsTimer = 2.6;
             for (let i = 0; i < 4; i++) spawnHeart(256 + (Math.random() - 0.5) * 90, 210 + (Math.random() - 0.5) * 40);
-            playChatPopSound();
+            playBlushSound();
             say(LEAF_LINES_BLUSH[leafTapCount - 1]);
           } else {
             clearMoodTimers();
