@@ -978,8 +978,25 @@
     sleepSnoreAudio.preload = "auto";
     sleepSnoreAudio.volume = 0.72;
 
+    const bounceAudio = new Audio("bounce.mp3?v=137");
+    bounceAudio.preload = "auto";
+    bounceAudio.volume = 0.78;
+    let lastBounceSoundAt = 0;
+    let lastPlaySinSign = 0;
+
+    function playBounceSound() {
+      const now = performance.now();
+      if (now - lastBounceSoundAt < 180) return;
+      lastBounceSoundAt = now;
+      try {
+        bounceAudio.currentTime = 0;
+        bounceAudio.volume = 0.78;
+        bounceAudio.play().catch(() => {});
+      } catch (_) {}
+    }
+
     function stopAllActionSounds() {
-      [eatAudio, washBubbleAudio, sleepSnoreAudio].forEach(a => {
+      [eatAudio, washBubbleAudio, sleepSnoreAudio, bounceAudio].forEach(a => {
         try {
           a.pause();
           a.currentTime = 0;
@@ -2010,7 +2027,7 @@
         stats.hunger = clamp(stats.hunger - 6);
         neglect = clamp(neglect - 22);
         spawnParticles("spark");
-        if (prevLvl < 2) { playPlaySound(); say(pick(LINES.play)); }
+        if (prevLvl < 2) { playBounceSound(); lastPlaySinSign = 0; say(pick(LINES.play)); }
         else { playStaticBurst(0.24, 0.14); say("…….", "silent"); }
       } else if (act === "wash") {
         mode = "wash"; actionTimer = 2.4;
@@ -2471,11 +2488,19 @@
       let tilt = 0;
 
       if ((mode === "play" || allmightTimer > 0) && lvl === 0) {
-        const bp = Math.abs(Math.sin(t * 9.0));
+        const sinV = Math.sin(t * 9.0);
+        const curSign = sinV >= 0 ? 1 : -1;
+        if (lastPlaySinSign !== 0 && curSign !== lastPlaySinSign) {
+          playBounceSound();
+        }
+        lastPlaySinSign = curSign;
+        const bp = Math.abs(sinV);
         bobY = -bp * 30;
         tilt = Math.sin(t * 4.5) * 0.13;
         scaleX = 1.07 - bp * 0.12;
         scaleY = 0.93 + bp * 0.12;
+      } else {
+        lastPlaySinSign = 0;
       }
       else if (mode === "wash" && lvl === 0) {
         scaleX = 1 + Math.sin(t * 14) * 0.04;
